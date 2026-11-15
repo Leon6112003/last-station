@@ -7,7 +7,7 @@ Nothing here is claimed unless it was actually run.
 
 ## 1. Automated tests (headless)
 
-Run with `./tests/run_all.sh` (needs `godot` on PATH). All 30 files ended with `ALL PASS`: **1263 checks, 0 failures**. Headless runs that actually play a sound can print an `ObjectDB instances were leaked at exit` warning from Godot's audio server after the test has passed; the tests that count nodes (`test_menu_flow`) show no node leak. The game itself exits cleanly in a plain launch-and-quit run.
+Run with `./tests/run_all.sh` (needs `godot` on PATH). All 31 files ended with `ALL PASS`: **1275 checks, 0 failures**. Headless runs that actually play a sound can print an `ObjectDB instances were leaked at exit` warning from Godot's audio server after the test has passed; the tests that count nodes (`test_menu_flow`) show no node leak. The game itself exits cleanly in a plain launch-and-quit run.
 
 | File | Checks | What it covers |
 |---|---:|---|
@@ -41,6 +41,7 @@ Run with `./tests/run_all.sh` (needs `godot` on PATH). All 30 files ended with `
 | `test_corridor.gd` | 55 | gas cycles and drain, the zero-gravity zone (drain once per second floating, gravity-on timer, waits while someone stands in it), hazard and ORACLE costs are never mistakes or fatal, doors unlock in order, the manuals explain it and ORACLE finds it |
 | `test_wake.gd` | 25 | the wake-up in bed: eyes start shut in the lower bunk looking up, locked until awake, sit up and stand, a key press skips it after 2 s, retries and later shifts do not wake you again, never leaves the screen black |
 | `test_walk.gd` | 32 | third-person camera (behind the head, never through a wall, body hidden when squeezed, aiming still works) and the front view (camera in front, looking back, nothing to aim at); physics: footsteps and a small camera bob while walking; walks through a doorway, stopped by north and west walls, stays on the floor, aiming selects the console |
+| `test_model_kit.gd` | 12 | the optional Kenney props: the model files load, a solid prop has a box collider on the world layer, a decoration has none, a missing model is ignored, and each of the four rooms gets its four barrels |
 
 Some tests print an `ERROR` or `WARNING` line on purpose (they feed corrupt or missing files to the loaders). The test still passes.
 
@@ -80,7 +81,7 @@ Launch check: `godot --headless --path . --quit-after 60` printed no errors or w
 | Protocol A/B rules are fair and learnable in play | NOT RUN | logic and manuals are tested; whether players find it fun or too fiddly has not been playtested |
 | Legible at 1280×720 | PASS (partly) | user screenshots are 1280×720 and text was readable after fixes; not re-checked for M3–M5 screens |
 | Legible at 1920×1080 | PASS (layout only) | `test_layout.gd` checks that windows and buttons fit at 1920×1080; text legibility there was not viewed |
-| Frame rate (30+ FPS target) | PASS on the development Mac only (measured) | `tools/perf_probe.gd` in a real window on an Apple M3: about 8.3 to 9.4 ms per frame in five views (bedroom, corridor, Power, Cooling and Cryo Bay), 50 to 436 draw calls, 494 meshes and 22 lights in the world. The window is v-synced, so this shows headroom, not a maximum. NOT measured on a weaker laptop or on Windows |
+| Frame rate (30+ FPS target) | PASS on the development Mac only (measured) | `tools/perf_probe.gd` in a real window on an Apple M3: about 8.3 to 10.1 ms per frame in five views (re-measured on 15 November 2026 after the optional props and the lighting pass; 34 lights in the world) (bedroom, corridor, Power, Cooling and Cryo Bay), 50 to 436 draw calls, 494 meshes and 22 lights in the world. The window is v-synced, so this shows headroom, not a maximum. NOT measured on a weaker laptop or on Windows |
 | The audio engine runs in a real window and the music reacts to danger | PASS (measured) | `tools/audio_probe.gd` played the real game on the Mac: the master bus averaged about -24.5 dB with no danger and about -20.6 dB at full danger (peaks -18.9 and -7.0 dB). This shows the sound is produced and gets louder; it says nothing about how it sounds |
 | The theme song and survival sounds give a survival mood | NOT RUN (by me) | I cannot hear audio. The project owner said the first versions did not give a survival mood and that a later one was "good"; the latest louder, danger-reactive version and the breathing, fan, door and gas sounds have not been rated |
 | The astronaut character and the **C** front view look right | PARTLY | rendered front, side and back views were reviewed (`tools/avatar_shot.gd`); the project owner reviewed an earlier version and asked for a pure astronaut. The final look and the animation while walking were not seen in a window by me |

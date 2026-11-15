@@ -43,6 +43,10 @@ In the Cooling room, add 5 L/s to the flow when the REACTOR state is SURGE. The 
 A wrong breaker costs 15 s; wrong valves, a wrong frequency or a wrong coolant flow cost 10 s.
 </details>
 
+## Look and lighting (optional props)
+
+The station is built from code, and a few optional 3D props from the CC0 **Kenney Space Station Kit** dress it (`assets/kenney_space-station-kit/`, loaded by `scripts/model_kit.gd`): orange barrels in each room's back corners, and a desk screen, chair and tall locker in the crew quarters. If the model files are missing, the game builds the plain station without them. The mood comes from the shift colour theme, ACES tone mapping with a little extra contrast and brightness, glow and haze (constants at the top of `scripts/main.gd`), a cool spotlight on each room's panel and warm corner lights (`_add_mood_lights` in `scripts/station_builder.gd`).
+
 ## Controls
 
 | Key | Action |
@@ -195,7 +199,7 @@ Everything is created in code from one tiny scene. Retrieval is plain keyword sc
 ```
 ./tests/run_all.sh        # needs `godot` on PATH
 ```
-30 headless test files, 1263 checks, all passing at the time of writing (see `docs/TEST_REPORT.md`). A few tests print an ERROR/WARNING on purpose.
+31 headless test files, 1275 checks, all passing at the time of writing (see `docs/TEST_REPORT.md`). A few tests print an ERROR/WARNING on purpose.
 
 ## Changes since the original spec
 
@@ -244,4 +248,4 @@ Others in `tools/` (all need a real window): `settings_shot.gd` (the Settings wi
 
 ## Licenses
 
-All code and text are original to this project; no third-party assets are included. Godot is MIT licensed. See `LICENSES.md`.
+All code and text are original to this project. One optional third-party asset pack is included, the CC0 Kenney Space Station Kit (`assets/`); the game runs without it. Godot is MIT licensed. See `LICENSES.md`.

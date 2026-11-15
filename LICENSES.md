@@ -2,8 +2,15 @@
 
 ## What is in this project
 
-- **All game code, scenes, text and the manuals** (`scripts/`, `scenes/`, `tests/`, `data/`, `docs/`) were written for this project. There are no imported 3D models, textures, images, audio files or fonts (the sound effects are synthesised in code): everything on screen is built from Godot primitives, standard materials and Godot's built-in default font.
+- **All game code, scenes, text and the manuals** (`scripts/`, `scenes/`, `tests/`, `data/`, `docs/`) were written for this project. The station, textures and sound effects are built or synthesised in code from Godot primitives, standard materials and Godot's built-in default font.
+- **One optional third-party asset pack** is included in `assets/`: the Kenney Space Station Kit (see below). The game runs without it: if the files are missing, the station falls back to its plain primitive look.
 - The project's own files can be released under any licence the authors choose (none has been selected yet).
+
+## Kenney Space Station Kit (optional 3D props)
+
+- **What:** about 97 low-poly space-station models (`assets/kenney_space-station-kit/models/*.glb`). The game uses a few of them as props (barrels, a screen, a chair, a locker).
+- **Author and source:** Kenney (https://www.kenney.nl), pack page https://kenney.nl/assets/space-station-kit (version 1.0).
+- **Licence:** Creative Commons Zero (CC0 1.0), https://creativecommons.org/publicdomain/zero/1.0/ . No attribution is required; credit is given here anyway. The licence file from the pack is kept in `assets/kenney_space-station-kit/License.txt`.
 
 ## Godot Engine
 

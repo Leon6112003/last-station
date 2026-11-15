@@ -315,6 +315,8 @@ static func build(parent: Node3D, puzzles: Dictionary, theme: Dictionary = {}, r
 		_add_label(parent, "GAS LEAK\nWAIT FOR THE LAMP", Vector3(sign_x, 1.7, ROOM_FACE_Z), 18, Color(0.5, 1.0, 0.6))
 
 	_add_room_props(parent, reactor_material)
+	_add_kit_dressing(parent)
+	_add_mood_lights(parent)
 
 	# --- The optional Cryo Bay at the west end, on the way to the reboot terminal: the sleeping crew
 	# and four log terminals.
@@ -736,6 +738,48 @@ static func _add_status_icons(parent: Node3D, at: Vector3, material: Material) -
 		tick.add_child(bar)
 	tick.visible = false
 	return {"fault": cross, "ok": tick}
+
+
+## Optional props from the Kenney Space Station Kit (see ModelKit): barrels in the room corners and a
+## desk, screen and chair in the crew quarters. Does nothing if the model files are missing.
+## Props stay out of the walkway down the middle of each room and away from the wall panels.
+static func _add_kit_dressing(parent: Node3D) -> void:
+	if not ModelKit.available():
+		return
+	var back_z := ROOM_BACK_Z + 0.65
+	for room_id in ROOM_CENTERS_X:
+		var cx: float = ROOM_CENTERS_X[room_id]
+		for side in [-1.0, 1.0]:
+			# Two orange barrels in each back corner (not in the walkway, not against the wall panels).
+			ModelKit.place(parent, "container-wide", Vector3(cx + side * 2.5, 0.0, back_z + 0.1), 0.0, 1.4)
+			ModelKit.place(parent, "container", Vector3(cx + side * 2.5, 0.0, back_z + 1.0), 0.0, 1.2)
+	# Crew quarters: a screen on the desk, and a chair, and a tall locker in the back corner.
+	ModelKit.place(parent, "computer-screen", Vector3(BEDROOM_X + 0.9, 0.8, ROOM_BACK_Z + 0.55), 0.0, 0.9, false)
+	ModelKit.place(parent, "chair-cushion", Vector3(BEDROOM_X + 0.9, 0.0, ROOM_BACK_Z + 1.35), 180.0, 1.7, false)
+	ModelKit.place(parent, "container-tall", Vector3(BEDROOM_X - 2.55, 0.0, ROOM_BACK_Z + 0.6), 0.0, 1.9)
+
+
+## Soft accent lights that give each room warm and cool areas instead of one flat tone: a cool
+## spotlight washing the back wall (where the panel is) and warm amber glows in the back corners.
+## No shadows, so they are cheap. Placed away from the walkway so nothing changes for the player.
+static func _add_mood_lights(parent: Node3D) -> void:
+	var cool := Color(0.78, 0.9, 1.0)
+	var warm := Color(1.0, 0.66, 0.28)
+	for room_id in ROOM_CENTERS_X:
+		var cx: float = ROOM_CENTERS_X[room_id]
+		var spot := SpotLight3D.new()
+		spot.name = "PanelSpot"
+		var from := Vector3(cx, 2.85, -3.4)
+		var target := Vector3(cx, 1.2, ROOM_BACK_Z)
+		spot.transform = Transform3D(Basis.looking_at(target - from, Vector3.UP), from)
+		spot.light_color = cool
+		spot.light_energy = 3.2
+		spot.spot_range = 8.0
+		spot.spot_angle = 32.0
+		spot.spot_angle_attenuation = 0.8
+		parent.add_child(spot)
+		for side in [-1.0, 1.0]:
+			_add_light(parent, Vector3(cx + side * 2.5, 1.4, ROOM_BACK_Z + 0.9), warm, 1.3, 4.0)
 
 
 ## Props that make each room look like what it is, none of them in the way of its console:

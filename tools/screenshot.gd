@@ -30,6 +30,12 @@ const VIEWS := [
 	["07f_cryo_pods_west", Vector3(-9.0, 0.9, -4.5), 90.0, 8.0],
 	["07g_cryo_doorway", Vector3(-10.0, 0.9, 0.0), 0.0, 0.0],
 	["07d_corridor_east_end", Vector3(44.0, 0.9, 0.0), -90.0, 0.0],
+	["10_bedroom_overview", Vector3(0.0, 0.9, -2.0), 0.0, 3.0],
+	["11_power_overview", Vector3(12.0, 0.9, -2.0), 0.0, 3.0],
+	["12_oxygen_overview", Vector3(24.0, 0.9, -2.0), 0.0, 3.0],
+	["13_comms_overview", Vector3(36.0, 0.9, -2.0), 0.0, 3.0],
+	["14_cooling_overview", Vector3(48.0, 0.9, -2.0), 0.0, 3.0],
+	["15_power_corner", Vector3(10.0, 0.9, -3.5), 30.0, 0.0],
 	["08_reboot_terminal", Vector3(-12.0, 0.9, 0.0), 90.0, 0.0],
 ]
 
@@ -79,7 +85,7 @@ func _initialize() -> void:
 		player.position = view[1]
 		player.rotation.y = deg_to_rad(view[2])
 		player._camera.rotation.x = deg_to_rad(view[3])
-		for i in 6:
+		for i in 20:
 			await process_frame
 		var image := root.get_texture().get_image()
 		var path := "%s/%s%s.png" % [out_dir, view[0], ("_repaired" if repaired else "") + ("_third" if args.size() > 2 and args[2] == "third" else "")]

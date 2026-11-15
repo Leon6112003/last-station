@@ -22,7 +22,14 @@ const DANGER_RESERVE_SECONDS := 120.0     # a low reserve alone makes the music 
 const DANGER_AT_START := 0.2              # the music is already a little tense when a shift begins
 const HIT_DANGER_DECAY_PER_SECOND := 0.2
 const NOTICE_SECONDS := 2.5
-const AMBIENT_ENERGY := 0.65        # a little darker than before, for mood
+const AMBIENT_ENERGY := 1.0         # bright enough to read the rooms; mood comes from the coloured lights
+const FOG_DENSITY := 0.012          # haze that gives the corridors depth
+const GLOW_INTENSITY := 0.9
+const GLOW_BLOOM := 0.15
+const GLOW_THRESHOLD := 0.8
+const ADJUST_CONTRAST := 1.04
+const ADJUST_BRIGHTNESS := 1.18
+const ADJUST_SATURATION := 1.06
 const TICK_INTERVAL_SECONDS := 1.0       # clock tick spacing when reserve is low
 const TICK_FAST_BELOW_SECONDS := 20.0    # ... and it doubles in speed below this
 const TICK_FAST_INTERVAL_SECONDS := 0.5
@@ -712,14 +719,19 @@ func _rebuild_world() -> void:
 	# A light navy haze gives the corridors depth without hiding the labels.
 	environment.fog_enabled = true
 	environment.fog_light_color = _theme["fog"]
-	environment.fog_density = 0.012
+	environment.fog_density = FOG_DENSITY
 	# A soft bloom on the emissive lights and a filmic tone curve smooth the harsh edges.
 	environment.glow_enabled = true
-	environment.glow_intensity = 0.7
-	environment.glow_bloom = 0.1
-	environment.glow_hdr_threshold = 0.9
-	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	environment.glow_intensity = GLOW_INTENSITY
+	environment.glow_bloom = GLOW_BLOOM
+	environment.glow_hdr_threshold = GLOW_THRESHOLD
+	environment.tonemap_mode = Environment.TONE_MAPPER_ACES
 	environment.tonemap_white = 6.0
+	# A little more contrast and colour, so the lit panels stand out from the dark walls.
+	environment.adjustment_enabled = true
+	environment.adjustment_contrast = ADJUST_CONTRAST
+	environment.adjustment_brightness = ADJUST_BRIGHTNESS
+	environment.adjustment_saturation = ADJUST_SATURATION
 	_environment = environment
 	var world_environment := WorldEnvironment.new()
 	world_environment.environment = environment
