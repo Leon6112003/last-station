@@ -137,6 +137,14 @@ func logs_read_count() -> int:
 	return count
 
 
+## Forgets the best scores (settings and everything else stay). Called when the game quits, so
+## the next start shows a clean menu.
+func clear_scores() -> void:
+	best_score = 0
+	best_run = 0
+	save_data()
+
+
 func mark_intro_seen() -> void:
 	intro_seen = true
 	save_data()

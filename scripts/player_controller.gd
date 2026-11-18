@@ -49,10 +49,10 @@ const LEG_SWING := 0.6                          # radians
 const BOB_HEIGHT := 0.03           # metres up and down while walking
 const BOB_STRIDE := 3.2            # metres per full stride (two steps: left, then right)
 const BOB_BLEND_SPEED := 8.0
-const ZERO_G_SPEED_FACTOR := 0.5      # floating: half pace
-const ZERO_G_RATE_FACTOR := 0.15      # and only a slow push to start or stop (you drift)
-const ZERO_G_RISE_SPEED := 0.9        # m/s upward drift while weightless
-const ZERO_G_MAX_CENTER_Y := 1.6      # the capsule centre stops rising here, below the 3 m ceiling
+const ZERO_G_SPEED_FACTOR := 0.7      # floating: a bit slower than walking
+const ZERO_G_VERTICAL_FACTOR := 0.5   # rising and sinking (Space / Shift) is slower than moving sideways
+const ZERO_G_RATE_FACTOR := 0.1       # and only a slow push to start or stop (you glide on after letting go)
+const ZERO_G_MAX_CENTER_Y := 2.0      # the capsule centre cannot rise above this (the ceiling is 3 m)
 const ACCELERATION := 38.0         # m/s^2: speeding up to full pace takes about 0.13 s
 const DECELERATION := 30.0         # m/s^2: and a short glide to a stop, instead of an instant halt
 const WAKE_EYES_OPEN_AT := 0.7      # seconds: eyes start to open
@@ -364,23 +364,29 @@ func _physics_process(delta: float) -> void:
 		direction = Input.get_vector("move_left", "move_right", "move_forward", "move_backward")
 
 	var wish := transform.basis * Vector3(direction.x, 0.0, direction.y)
-	# Ease towards the wanted velocity so starting and stopping feel smooth, not abrupt.
-	var wanted := Vector2(wish.x, wish.z) * move_speed * (ZERO_G_SPEED_FACTOR if zero_g else 1.0)
-	var horizontal := Vector2(velocity.x, velocity.z)
-	var rate := ACCELERATION if wanted.length() > 0.01 else DECELERATION
 	if zero_g:
-		rate *= ZERO_G_RATE_FACTOR
-	horizontal = horizontal.move_toward(wanted, rate * delta)
-	velocity.x = horizontal.x
-	velocity.z = horizontal.y
-	if zero_g:
-		# Weightless: drift gently upward instead of standing on the floor.
-		var rise := ZERO_G_RISE_SPEED if position.y < ZERO_G_MAX_CENTER_Y else 0.0
-		velocity.y = move_toward(velocity.y, rise, 3.0 * delta)
-	elif not is_on_floor():
-		velocity.y -= gravity * delta
+		# Weightless: W, A, S and D move you level, like walking; Space floats you up and Shift down.
+		# Nothing pulls you up or down, so you hover where you let go.
+		var lift := 0.0
+		if input_enabled and not waking:
+			lift = Input.get_axis("float_down", "float_up")
+		var fly := Vector3(wish.x, 0.0, wish.z) * move_speed * ZERO_G_SPEED_FACTOR
+		var fly_target := fly + Vector3.UP * lift * move_speed * ZERO_G_SPEED_FACTOR * ZERO_G_VERTICAL_FACTOR
+		velocity = velocity.move_toward(fly_target, (ACCELERATION if (direction.length() > 0.01 or absf(lift) > 0.01) else DECELERATION) * ZERO_G_RATE_FACTOR * delta)
+		if position.y > ZERO_G_MAX_CENTER_Y and velocity.y > 0.0:
+			velocity.y = 0.0
 	else:
-		velocity.y = 0.0
+		# Ease towards the wanted velocity so starting and stopping feel smooth, not abrupt.
+		var wanted := Vector2(wish.x, wish.z) * move_speed
+		var horizontal := Vector2(velocity.x, velocity.z)
+		var rate := ACCELERATION if wanted.length() > 0.01 else DECELERATION
+		horizontal = horizontal.move_toward(wanted, rate * delta)
+		velocity.x = horizontal.x
+		velocity.z = horizontal.y
+		if not is_on_floor():
+			velocity.y -= gravity * delta
+		else:
+			velocity.y = 0.0
 	move_and_slide()
 
 	if direction.length() > 0.01 and not _has_moved:

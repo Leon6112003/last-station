@@ -20,9 +20,14 @@ func _initialize() -> void:
 	_check(fresh.best_score == 450, "best score is the maximum (got %d)" % fresh.best_score)
 
 	fresh.mark_intro_seen()
+	var kept_level := fresh.difficulty
 	var reloaded := SaveManager.new(PATH)
 	_check(reloaded.best_score == 450, "best score persists across loads")
 	_check(reloaded.intro_seen, "intro_seen persists across loads")
+	reloaded.clear_scores()
+	var after_clear := SaveManager.new(PATH)
+	_check(after_clear.best_score == 0 and after_clear.best_run == 0, "clearing the scores empties them in the file")
+	_check(after_clear.intro_seen and after_clear.difficulty == kept_level, "clearing the scores keeps the other saved settings")
 
 	# A corrupt file must not crash and must fall back to defaults.
 	var file := FileAccess.open(PATH, FileAccess.WRITE)

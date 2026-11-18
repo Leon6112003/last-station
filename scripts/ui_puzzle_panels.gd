@@ -44,8 +44,12 @@ func refresh() -> void:
 
 
 func _build() -> void:
-	custom_minimum_size = Vector2(440, 0)
-	add_theme_stylebox_override("panel", UiStyle.panel_style())
+	custom_minimum_size = Vector2(480, 0)
+	var frame := UiStyle.panel_style()
+	frame.border_color = Color(Rules.COLOR_CYAN, 0.7)   # a cyan frame and a soft shadow set the panel off from the room
+	frame.shadow_color = Color(0, 0, 0, 0.55)
+	frame.shadow_size = 20
+	add_theme_stylebox_override("panel", frame)
 	var margin := MarginContainer.new()
 	for side in ["left", "right", "top", "bottom"]:
 		margin.add_theme_constant_override("margin_" + side, 20)
@@ -56,12 +60,16 @@ func _build() -> void:
 	margin.add_child(column)
 
 	var titles := {"oxygen": "VALVE CONTROLS", "comms": "FREQUENCY TUNER", "cooling": "COOLANT CONTROL", "reboot": "REBOOT CODE"}
-	column.add_child(_make_label(titles[_kind], 28, Rules.COLOR_CYAN))
+	column.add_child(_make_label(titles[_kind], 30, Rules.COLOR_CYAN))
+	var rule := ColorRect.new()   # a thin cyan line under the title
+	rule.color = Color(Rules.COLOR_CYAN, 0.45)
+	rule.custom_minimum_size = Vector2(0, 2)
+	column.add_child(rule)
 
 	if _kind == "oxygen":
 		for i in 3:
 			column.add_child(_valve_row(i))
-		column.add_child(_make_button("CONFIRM SETTINGS", _on_confirm_oxygen))
+		column.add_child(_make_button("CONFIRM SETTINGS", _on_confirm_oxygen, 0, Rules.COLOR_GOLD))
 	elif _kind == "reboot":
 		_step_label = _make_label(" ", 30, Color.WHITE)
 		_step_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -70,22 +78,22 @@ func _build() -> void:
 		column.add_child(_pad_row())
 		_progress_label = _make_label("", 20, Rules.COLOR_GOLD)
 		column.add_child(_progress_label)
-		_show_button = _make_button("SHOW SEQUENCE", _on_show_pressed)
+		_show_button = _make_button("SHOW SEQUENCE", _on_show_pressed, 0, Rules.COLOR_GOLD)
 		column.add_child(_show_button)
 	elif _kind == "cooling":
 		# The same readings that are on the wall, repeated here because the panel hides the wall.
 		var cooling: Dictionary = _gm.puzzles["cooling"]
 		column.add_child(_make_label("CORE TEMP %d K  ·  REACTOR %s" % [int(cooling["temp"]), cooling["state"]], 20, Color.WHITE))
 		column.add_child(_coolant_row())
-		column.add_child(_make_button("ENGAGE COOLING", _on_engage_cooling))
+		column.add_child(_make_button("ENGAGE COOLING", _on_engage_cooling, 0, Rules.COLOR_GOLD))
 	else:
 		column.add_child(_tuner_row())
-		column.add_child(_make_button("TRANSMIT", _on_transmit))
+		column.add_child(_make_button("TRANSMIT", _on_transmit, 0, Rules.COLOR_GOLD))
 
-	_message = _make_label("", 20, Rules.COLOR_GOLD)
+	_message = _make_label("", 22, Rules.COLOR_FAULT)   # only error messages appear here
 	_message.custom_minimum_size = Vector2(0, 28)
 	column.add_child(_message)
-	column.add_child(_make_button("Close (Esc)", func() -> void: closed.emit()))
+	column.add_child(_make_button("Close (Esc)", func() -> void: closed.emit(), 0, Color(0.7, 0.75, 0.85)))
 	refresh()
 	if _kind == "reboot":
 		# The first showing of the sequence in a shift is free and starts by itself.
@@ -103,7 +111,7 @@ func _valve_row(index: int) -> HBoxContainer:
 	value.custom_minimum_size = Vector2(80, 0)
 	value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_value_labels.append(value)
-	row.add_child(value)
+	row.add_child(_readout(value))
 	row.add_child(_make_button("+", func() -> void: _adjust_valve(index, 1), 52))
 	return row
 
@@ -117,7 +125,7 @@ func _tuner_row() -> HBoxContainer:
 	value.custom_minimum_size = Vector2(120, 0)
 	value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_value_labels.append(value)
-	row.add_child(value)
+	row.add_child(_readout(value))
 	row.add_child(_make_button("+5", func() -> void: _adjust_tuner(1), 56))
 	row.add_child(_make_button("+20", func() -> void: _adjust_tuner(4), 56))
 	return row
@@ -264,7 +272,7 @@ func _coolant_row() -> HBoxContainer:
 	value.custom_minimum_size = Vector2(120, 0)
 	value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_value_labels.append(value)
-	row.add_child(value)
+	row.add_child(_readout(value))
 	row.add_child(_make_button("+1", func() -> void: _adjust_coolant(1), 56))
 	row.add_child(_make_button("+5", func() -> void: _adjust_coolant(5), 56))
 	return row
@@ -309,6 +317,16 @@ func _on_transmit() -> void:
 		_message.text = "NO SIGNAL  -%d s" % Rules.confirm_penalty()
 
 
+## Puts a number label in a dark instrument-screen window.
+func _readout(value: Label) -> PanelContainer:
+	var window := PanelContainer.new()
+	window.add_theme_stylebox_override("panel", UiStyle.readout_style())
+	window.custom_minimum_size = Vector2(value.custom_minimum_size.x + 20.0, 0)
+	value.custom_minimum_size = Vector2(0, 0)
+	window.add_child(value)
+	return window
+
+
 func _make_label(text: String, font_size: int, color: Color) -> Label:
 	var label := Label.new()
 	label.text = text
@@ -317,10 +335,11 @@ func _make_label(text: String, font_size: int, color: Color) -> Label:
 	return label
 
 
-func _make_button(text: String, action: Callable, min_width: int = 0) -> Button:
+func _make_button(text: String, action: Callable, min_width: int = 0, accent: Color = Rules.COLOR_CYAN) -> Button:
 	var button := Button.new()
 	button.text = text
 	button.add_theme_font_size_override("font_size", 22)
 	button.custom_minimum_size = Vector2(min_width, 48)
+	UiStyle.style_button(button, accent)
 	button.pressed.connect(action)
 	return button

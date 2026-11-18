@@ -10,6 +10,8 @@ const ACTIONS: Array[Dictionary] = [
 	{"id": "move_backward", "label": "Move backward", "key": KEY_S, "extra": [KEY_DOWN]},
 	{"id": "move_left", "label": "Move left", "key": KEY_A, "extra": [KEY_LEFT]},
 	{"id": "move_right", "label": "Move right", "key": KEY_D, "extra": [KEY_RIGHT]},
+	{"id": "float_up", "label": "Float up (zero gravity)", "key": KEY_SPACE, "extra": []},
+	{"id": "float_down", "label": "Float down (zero gravity)", "key": KEY_SHIFT, "extra": []},
 	{"id": "interact", "label": "Interact", "key": KEY_E, "extra": []},
 	{"id": "retry_level", "label": "Retry (hold)", "key": KEY_R, "extra": []},
 	{"id": "toggle_manuals", "label": "Manuals", "key": KEY_M, "extra": []},

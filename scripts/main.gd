@@ -373,7 +373,7 @@ func _danger_level(delta: float) -> float:
 const SOUND_CAPTIONS := {
 	"alarm": "ALARM: the station is failing",
 	"gasleak": "GAS VENTING nearby",
-	"spark": "WEIGHTLESS: a zero-gravity zone is near",
+	"spark": "WEIGHTLESS: a zero-gravity zone is near. Space floats up, Shift floats down.",
 	"creak": "(metal groans)",
 	"thud": "(a distant bang)",
 	"heartbeat": "(your heartbeat)",
@@ -622,6 +622,27 @@ func _add_action(action: StringName, keys: Array) -> void:
 # --- Game flow ------------------------------------------------------------
 
 ## The level picked on the menu: used from the next Play, and remembered in the save file.
+## Quits the game. The best scores are forgotten first, so the next start shows a clean menu
+## (settings are kept). Off in headless runs, so tests never touch a save file.
+var clear_scores_on_quit: bool = DisplayServer.get_name() != "headless"
+
+
+func _quit_game() -> void:
+	_forget_scores()
+	get_tree().quit()
+
+
+func _forget_scores() -> void:
+	if clear_scores_on_quit and save != null:
+		save.clear_scores()
+
+
+## Closing the window (or Cmd+Q) also forgets the scores.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		_forget_scores()
+
+
 func _set_level(level: int) -> void:
 	Rules.level = clampi(level, Rules.LEVEL_ROOKIE, Rules.LEVEL_SURVIVOR)
 	save.set_difficulty(Rules.level)
@@ -974,7 +995,7 @@ func _build_menu() -> void:
 	_menu_screen = MenuScreen.create(
 		_start_new_game,
 		func() -> void: _show_how_to_play(false),
-		func() -> void: get_tree().quit(),
+		func() -> void: _quit_game(),
 		boot_intro,
 		_set_level,
 		save.difficulty,
@@ -1033,7 +1054,7 @@ func _build_pause_overlay() -> void:
 	column.add_child(_pause_retry_button)
 	column.add_child(_make_menu_button("Settings", _open_settings))
 	column.add_child(_make_menu_button("Main Menu", _go_to_menu))
-	column.add_child(_make_menu_button("Quit", func() -> void: get_tree().quit()))
+	column.add_child(_make_menu_button("Quit", func() -> void: _quit_game()))
 
 
 func _make_menu_button(text: String, action: Callable) -> Button:
@@ -1536,7 +1557,7 @@ func _on_shift_won(result: Dictionary) -> void:
 	_show_modal("STATION REBOOTED", Rules.COLOR_CYAN, body, [
 		{"label": "Next Shift", "action": _next_shift},
 		{"label": "Main Menu", "action": _go_to_menu},
-		{"label": "Quit", "action": func() -> void: get_tree().quit()},
+		{"label": "Quit", "action": func() -> void: _quit_game()},
 	])
 
 
@@ -1554,12 +1575,12 @@ func _on_shift_failed() -> void:
 			"The station is lost, and Hardcore allows no second chance.\nRun score cleared (it was %d). Your best run is kept." % lost, [
 			{"label": "New Run", "action": _start_new_game},
 			{"label": "Main Menu", "action": _go_to_menu},
-			{"label": "Quit", "action": func() -> void: get_tree().quit()},
+			{"label": "Quit", "action": func() -> void: _quit_game()},
 		])
 		return
 	_show_modal("OXYGEN RESERVE DEPLETED", Rules.COLOR_FAULT,
 		"The station is lost.\nRetrying restarts this shift with new puzzle values.", [
 		{"label": "Retry Shift", "action": _retry},
 		{"label": "Main Menu", "action": _go_to_menu},
-		{"label": "Quit", "action": func() -> void: get_tree().quit()},
+		{"label": "Quit", "action": func() -> void: _quit_game()},
 	])
