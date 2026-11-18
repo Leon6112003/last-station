@@ -114,8 +114,8 @@ func _test_gravity() -> void:
 
 func _test_particle_effects() -> void:
 	var gas := _gas()
-	var puffs := gas.get_node("GasPuffs") as CPUParticles3D
-	var wisps := gas.get_node("GasWisps") as CPUParticles3D
+	var puffs := gas.get_node("GasPuffs") as SoftPuffs
+	var wisps := gas.get_node("GasWisps") as SoftPuffs
 	_check(puffs != null and wisps != null, "a gas vent has puff and wisp particles")
 	_check(not puffs.emitting and not wisps.emitting, "a quiet vent shows no gas particles")
 	gas.tick(Rules.GAS_OFF_SECONDS + 0.1, false)
@@ -125,7 +125,7 @@ func _test_particle_effects() -> void:
 	gas.seal()
 	_check(not puffs.emitting and not wisps.emitting, "a sealed vent shows no particles")
 	var gravity := _gravity()
-	var sparkles := gravity.get_node("AntigravitySparkles") as CPUParticles3D
+	var sparkles := gravity.get_node("AntigravitySparkles") as SoftPuffs
 	_check(sparkles != null and sparkles.emitting, "a failed gravity zone shows rising sparkles")
 	gravity.switch_off()
 	_check(not sparkles.emitting, "the sparkles stop when gravity is restored")

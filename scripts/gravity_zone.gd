@@ -28,8 +28,8 @@ var _sensor: Area3D
 var _volume: MeshInstance3D
 var _volume_material: StandardMaterial3D
 var _light: OmniLight3D
-var _sparkles: CPUParticles3D          # glowing specks drifting upward while gravity is off
-var _streaks: CPUParticles3D           # larger, slower violet glints
+var _sparkles: SoftPuffs          # glowing specks drifting upward while gravity is off
+var _streaks: SoftPuffs           # larger, slower violet glints
 var _label: Label3D
 var _floater: PlayerController = null   ## the player currently inside, if any
 

@@ -23,8 +23,8 @@ var _exposed: bool = false           # already reported damage during this stay
 var _cloud_material: StandardMaterial3D
 var _lamp_material: StandardMaterial3D
 var _light: OmniLight3D
-var _puffs: CPUParticles3D           # drifting green gas while venting
-var _wisps: CPUParticles3D           # a few amber wisps during the warning
+var _puffs: SoftPuffs           # drifting green gas while venting
+var _wisps: SoftPuffs           # a few amber wisps during the warning
 var _phase_label: Label3D
 var cues: bool = true               ## show a word (WAIT / SOON / GAS!) beside the lamp colour
 
@@ -126,7 +126,7 @@ func _build() -> void:
 	add_child(_light)
 
 	# Particles: soft green puffs roll through the venting zone; a few amber wisps warn first.
-	_puffs = ParticleFx.make("GasPuffs", Color(0.3, 0.85, 0.45, 0.32), size * Vector3(0.95, 0.7, 0.9), 40, 2.8, 1.1, 2.2, 0.35, false)
+	_puffs = ParticleFx.make("GasPuffs", Color(0.3, 0.85, 0.45, 0.26), size * Vector3(0.95, 0.7, 0.9), 30, 2.8, 1.0, 1.9, 0.35, false)
 	_puffs.position.y = -size.y * 0.2
 	add_child(_puffs)
 	_wisps = ParticleFx.make("GasWisps", Color(0.85, 0.65, 0.2, 0.22), size * Vector3(0.9, 0.4, 0.8), 10, 2.4, 0.7, 1.4, 0.25, false)
