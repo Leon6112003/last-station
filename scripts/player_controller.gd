@@ -95,27 +95,31 @@ func _ready() -> void:
 	set_third_person(false)
 
 
-## A classic astronaut, built from simple shapes: a bulky white pressure suit, a big round
-## helmet with a gold reflective visor, a chest control box with hoses, flag and mission
-## patches, grey cuffs and rings, thick gloves and chunky boots (no backpack). Drawn only
-## in third person (no collision). Origin is the capsule centre; y values are metres up
-## from the floor, and the figure is as tall as the player capsule (1.7 m).
+## A friendly cartoon astronaut, built from simple shapes: a round white suit with orange trim, an
+## oversized helmet with a teal mirrored visor, a small lilac backpack with two orange tanks, a belt
+## with pouches and a buckle, chest straps and a control panel, jointed limbs with big gloves and
+## chunky boots, and flag, mission and name patches. Drawn only in third person (no collision).
+## Origin is the capsule centre; y values are metres up from the floor, and the figure is about
+## as tall as the player (1.7 m), with a big head and a short body so it reads as a cartoon.
 func _build_avatar() -> void:
 	_avatar = Node3D.new()
 	_avatar.name = "Avatar"
 	_avatar.position.y = -Rules.PLAYER_HEIGHT * 0.5
 	add_child(_avatar)
-	var suit := _avatar_material(Color8(238, 240, 247), 0.0)       # white pressure suit
-	var grey := _avatar_material(Color8(160, 166, 182), 0.0)       # joints, cuffs, collar
-	var dark_grey := _avatar_material(Color8(78, 84, 100), 0.0)    # control box, hoses, boots
-	var helmet := _avatar_material(Color8(246, 247, 252), 0.0)
-	var visor := _avatar_material(Color8(232, 170, 50), 0.4)       # gold reflective glass
-	var visor_dark := _avatar_material(Color8(110, 70, 20), 0.0)   # the visor's darker lower edge
-	var shine := _avatar_material(Color(1, 1, 1), 1.2)             # a reflection on the visor
-	var red := _avatar_material(Color8(220, 50, 50), 0.4)
-	var blue := _avatar_material(Color8(40, 80, 200), 0.3)
-	var cyan := _avatar_material(Rules.COLOR_CYAN, 1.5)
-	var gold := _avatar_material(Rules.COLOR_GOLD, 1.3)
+	var suit := _suit_material(Color8(244, 245, 250), 0.0, 0.0, 0.55)         # white suit
+	var shade := _suit_material(Color8(218, 221, 232), 0.0, 0.0, 0.6)         # slightly darker panels
+	var orange := _suit_material(Color8(244, 150, 40), 0.0, 0.25, 0.5)        # trim: shoulders, cuffs, belt, tanks
+	var lilac := _suit_material(Color8(156, 146, 216), 0.0, 0.0, 0.55)        # backpack (matches the props)
+	var dark := _suit_material(Color8(58, 64, 82), 0.3, 0.0, 0.6)             # boots, panel, pouches, hoses
+	var glove := _suit_material(Color8(232, 234, 242), 0.0, 0.0, 0.7)
+	var visor := _suit_material(Color8(60, 214, 196), 0.9, 0.35, 0.1)         # teal mirrored glass
+	var visor_rim := _suit_material(Color8(40, 56, 70), 0.3, 0.0, 0.5)
+	var shine := _suit_material(Color(1, 1, 1), 0.0, 1.5, 0.3)                # a reflection on the visor
+	var red := _suit_material(Color8(214, 52, 52), 0.0, 0.4, 0.6)
+	var blue := _suit_material(Color8(44, 84, 200), 0.0, 0.3, 0.6)
+	var cyan := _suit_material(Rules.COLOR_CYAN, 0.0, 1.6, 0.4)
+	var gold := _suit_material(Rules.COLOR_GOLD, 0.0, 1.3, 0.4)
+	var lamp := _suit_material(Color(1.0, 0.95, 0.8), 0.0, 1.8, 0.4)
 	# A soft warm light travels with the figure so its colours read in the dim station.
 	var glow := OmniLight3D.new()
 	glow.position = Vector3(0.0, 2.4, 1.6)
@@ -124,55 +128,92 @@ func _build_avatar() -> void:
 	glow.omni_range = 4.0
 	_avatar.add_child(glow)
 
-	# Torso: a thick white suit with a belt ring, a chest control box with buttons and
-	# hoses, a mission patch, and a plain panel on the back (no backpack).
-	_avatar_shape(BoxMesh.new(), Vector3(0.0, 1.15, 0.0), Vector3(0.5, 0.6, 0.3), suit)
-	_avatar_shape(BoxMesh.new(), Vector3(0.0, 0.88, 0.0), Vector3(0.52, 0.07, 0.32), grey)                       # belt ring
-	_avatar_shape(BoxMesh.new(), Vector3(0.0, 1.27, -0.17), Vector3(0.28, 0.17, 0.06), dark_grey)                 # control box
-	_avatar_shape(BoxMesh.new(), Vector3(0.0, 1.3, -0.205), Vector3(0.14, 0.05, 0.01), cyan)                      # its display
-	for button_x in [-0.08, 0.0, 0.08]:
-		var button: Material = [red, gold, blue][int(round(button_x / 0.08)) + 1]
-		_avatar_shape(BoxMesh.new(), Vector3(button_x, 1.23, -0.205), Vector3(0.04, 0.03, 0.01), button)           # its buttons
+	# Body: a round torso on a pelvis, with an orange belt, buckle and pouches.
+	_avatar_shape(SphereMesh.new(), Vector3(0.0, 1.1, 0.0), Vector3(0.54, 0.5, 0.38), suit)
+	_avatar_shape(BoxMesh.new(), Vector3(0.0, 0.82, 0.0), Vector3(0.44, 0.17, 0.3), suit)
+	_avatar_shape(CylinderMesh.new(), Vector3(0.0, 0.93, 0.0), Vector3(0.47, 0.07, 0.33), orange)
+	_avatar_shape(BoxMesh.new(), Vector3(0.0, 0.93, -0.17), Vector3(0.08, 0.06, 0.02), gold)
 	for side in [-1.0, 1.0]:
-		_avatar_shape(CylinderMesh.new(), Vector3(side * 0.11, 1.02, -0.17), Vector3(0.035, 0.32, 0.035), dark_grey)   # hoses
-	_avatar_shape(SphereMesh.new(), Vector3(0.15, 1.38, -0.17), Vector3(0.08, 0.08, 0.02), blue)                  # mission patch
-	_avatar_shape(BoxMesh.new(), Vector3(0.0, 1.17, 0.17), Vector3(0.3, 0.36, 0.05), grey)                        # back panel
-	_avatar_shape(BoxMesh.new(), Vector3(0.0, 1.2, 0.2), Vector3(0.1, 0.04, 0.02), cyan)                          # back status light
-	# Collar ring and a big round helmet: a gold visor with a darker edge and a reflection.
-	_avatar_shape(CylinderMesh.new(), Vector3(0.0, 1.44, 0.0), Vector3(0.24, 0.07, 0.24), grey)
-	_avatar_shape(SphereMesh.new(), Vector3(0.0, 1.53, 0.0), Vector3(0.35, 0.34, 0.36), helmet)
-	_avatar_shape(SphereMesh.new(), Vector3(0.0, 1.51, -0.1), Vector3(0.27, 0.21, 0.2), visor_dark)
-	_avatar_shape(SphereMesh.new(), Vector3(0.0, 1.525, -0.105), Vector3(0.25, 0.19, 0.19), visor)
-	_avatar_shape(SphereMesh.new(), Vector3(-0.06, 1.57, -0.2), Vector3(0.07, 0.035, 0.02), shine)
-	# Arms (white, with a flag patch on the left shoulder) and legs (white, with knee rings).
-	_avatar_shape(BoxMesh.new(), Vector3(-0.3, 1.31, -0.0), Vector3(0.02, 0.05, 0.09), red)
-	_avatar_shape(BoxMesh.new(), Vector3(-0.3, 1.26, -0.0), Vector3(0.02, 0.03, 0.09), helmet)
-	_avatar_shape(BoxMesh.new(), Vector3(-0.3, 1.22, -0.0), Vector3(0.02, 0.04, 0.09), blue)
+		_avatar_shape(BoxMesh.new(), Vector3(side * 0.21, 0.92, -0.14), Vector3(0.1, 0.1, 0.07), dark)
+	# Chest: two orange straps, a control panel with a display and three buttons, patches.
 	for side in [-1.0, 1.0]:
-		_limb(Vector3(side * 0.32, 1.4, 0.0), 0.6, Vector3(0.15, 0.6, 0.15), suit, Vector3(0.15, 0.12, 0.16), grey, 0.0, _arms, grey, true)
-		_limb(Vector3(side * 0.13, 0.9, 0.0), 0.8, Vector3(0.19, 0.8, 0.19), suit, Vector3(0.2, 0.14, 0.34), dark_grey, -0.07, _legs, grey, true)
+		_avatar_shape(BoxMesh.new(), Vector3(side * 0.13, 1.14, -0.185), Vector3(0.06, 0.3, 0.02), orange)
+	_avatar_shape(BoxMesh.new(), Vector3(0.0, 1.1, -0.19), Vector3(0.24, 0.15, 0.05), dark)
+	_avatar_shape(BoxMesh.new(), Vector3(0.0, 1.135, -0.218), Vector3(0.14, 0.05, 0.012), cyan)
+	for button_index in 3:
+		var button: Material = [red, gold, blue][button_index]
+		_avatar_shape(BoxMesh.new(), Vector3(-0.07 + 0.07 * float(button_index), 1.07, -0.218), Vector3(0.04, 0.03, 0.012), button)
+	_avatar_shape(SphereMesh.new(), Vector3(0.17, 1.25, -0.17), Vector3(0.08, 0.08, 0.02), blue)    # mission patch
+	_avatar_shape(BoxMesh.new(), Vector3(-0.17, 1.25, -0.17), Vector3(0.09, 0.03, 0.012), shade)    # name tag
+	# Backpack: a small lilac pack with two orange tanks, a top light and two status lights.
+	_avatar_shape(BoxMesh.new(), Vector3(0.0, 1.12, 0.25), Vector3(0.34, 0.4, 0.16), lilac)
+	_avatar_shape(BoxMesh.new(), Vector3(0.0, 1.33, 0.25), Vector3(0.36, 0.05, 0.18), shade)
+	for side in [-1.0, 1.0]:
+		_avatar_shape(CylinderMesh.new(), Vector3(side * 0.12, 0.98, 0.33), Vector3(0.1, 0.3, 0.1), orange)
+		_avatar_shape(BoxMesh.new(), Vector3(side * 0.08, 1.2, 0.335), Vector3(0.05, 0.03, 0.012), cyan)
+	_avatar_shape(BoxMesh.new(), Vector3(0.0, 1.35, 0.25), Vector3(0.06, 0.03, 0.06), lamp)
+	# Neck ring, a big round helmet, the teal visor with a dark rim and a reflection, side lamps,
+	# and a little antenna.
+	_avatar_shape(CylinderMesh.new(), Vector3(0.0, 1.33, 0.0), Vector3(0.28, 0.06, 0.28), orange)
+	_avatar_shape(SphereMesh.new(), Vector3(0.0, 1.49, 0.0), Vector3(0.5, 0.5, 0.52), suit)
+	_avatar_shape(SphereMesh.new(), Vector3(0.0, 1.49, -0.14), Vector3(0.42, 0.34, 0.26), visor_rim)
+	_avatar_shape(SphereMesh.new(), Vector3(0.0, 1.495, -0.155), Vector3(0.39, 0.3, 0.25), visor)
+	_avatar_shape(SphereMesh.new(), Vector3(-0.09, 1.57, -0.27), Vector3(0.1, 0.05, 0.02), shine)
+	_avatar_shape(SphereMesh.new(), Vector3(0.1, 1.44, -0.275), Vector3(0.04, 0.025, 0.012), shine)
+	for side in [-1.0, 1.0]:
+		_avatar_shape(BoxMesh.new(), Vector3(side * 0.255, 1.5, -0.08), Vector3(0.04, 0.08, 0.1), orange)
+		_avatar_shape(BoxMesh.new(), Vector3(side * 0.28, 1.5, -0.08), Vector3(0.02, 0.05, 0.07), lamp)
+	_avatar_shape(CylinderMesh.new(), Vector3(0.17, 1.76, 0.1), Vector3(0.02, 0.12, 0.02), dark)
+	_avatar_shape(SphereMesh.new(), Vector3(0.17, 1.83, 0.1), Vector3(0.05, 0.05, 0.05), orange)
+	# A flag patch on the left upper arm (red, white, blue bands).
+	_avatar_shape(BoxMesh.new(), Vector3(-0.4, 1.17, 0.0), Vector3(0.015, 0.045, 0.1), red)
+	_avatar_shape(BoxMesh.new(), Vector3(-0.4, 1.13, 0.0), Vector3(0.015, 0.03, 0.1), suit)
+	_avatar_shape(BoxMesh.new(), Vector3(-0.4, 1.095, 0.0), Vector3(0.015, 0.04, 0.1), blue)
+	# Arms swing from the shoulders and legs from the hips (see _update_bob).
+	for side in [-1.0, 1.0]:
+		_build_arm(Vector3(side * 0.31, 1.22, 0.0), suit, orange, glove)
+		_build_leg(Vector3(side * 0.12, 0.78, 0.0), suit, orange, dark, shade)
 
 
-## One limb: a capsule hanging from a pivot, with a box at the end (a glove or a boot,
-## pushed forward by `cap_forward`) and optionally a trim: a band (sleeve) or a pad (knee). The pivot swings the limb.
-func _limb(pivot_at: Vector3, length: float, size: Vector3, material: Material, cap_size: Vector3, cap_material: Material, cap_forward: float, group: Array[Node3D], trim_material: Material = null, trim_is_band: bool = false) -> void:
+## One arm hanging from a pivot at the shoulder: an orange shoulder ball, upper arm, orange
+## elbow ring, forearm, an orange cuff and a big glove with a thumb.
+func _build_arm(pivot_at: Vector3, suit: Material, trim: Material, glove: Material) -> void:
 	var pivot := Node3D.new()
 	pivot.position = pivot_at
 	_avatar.add_child(pivot)
-	var limb := _avatar_shape(CapsuleMesh.new(), Vector3(0.0, -length * 0.5, 0.0), size, material, pivot)
-	limb.name = "Limb"
-	_avatar_shape(BoxMesh.new(), Vector3(0.0, -length + cap_size.y * 0.3, cap_forward), cap_size, cap_material, pivot)
-	if trim_material != null and trim_is_band:
-		_avatar_shape(CylinderMesh.new(), Vector3(0.0, -length * 0.35, 0.0), Vector3(size.x * 1.06, 0.06, size.z * 1.06), trim_material, pivot)   # a band round the sleeve
-	elif trim_material != null:
-		_avatar_shape(BoxMesh.new(), Vector3(0.0, -length * 0.5, -size.z * 0.5), Vector3(size.x * 0.85, 0.13, 0.04), trim_material, pivot)        # a knee pad
-	group.append(pivot)
+	_avatar_shape(SphereMesh.new(), Vector3(0.0, -0.01, 0.0), Vector3(0.2, 0.2, 0.2), trim, pivot)
+	_avatar_shape(CapsuleMesh.new(), Vector3(0.0, -0.15, 0.0), Vector3(0.17, 0.3, 0.17), suit, pivot).name = "Limb"
+	_avatar_shape(CylinderMesh.new(), Vector3(0.0, -0.29, 0.0), Vector3(0.18, 0.04, 0.18), trim, pivot)
+	_avatar_shape(CapsuleMesh.new(), Vector3(0.0, -0.41, 0.0), Vector3(0.155, 0.26, 0.155), suit, pivot)
+	_avatar_shape(CylinderMesh.new(), Vector3(0.0, -0.53, 0.0), Vector3(0.175, 0.06, 0.175), trim, pivot)
+	_avatar_shape(SphereMesh.new(), Vector3(0.0, -0.62, 0.0), Vector3(0.18, 0.18, 0.18), glove, pivot)
+	_avatar_shape(SphereMesh.new(), Vector3(0.0, -0.6, -0.09), Vector3(0.08, 0.08, 0.08), glove, pivot)   # thumb
+	_arms.append(pivot)
 
 
-func _avatar_material(color: Color, glow: float) -> StandardMaterial3D:
+## One leg hanging from a pivot at the hip: thigh, an orange knee ring and pad, shin, an ankle
+## ring and a chunky boot with a rounded toe and an orange sole.
+func _build_leg(pivot_at: Vector3, suit: Material, trim: Material, dark: Material, shade: Material) -> void:
+	var pivot := Node3D.new()
+	pivot.position = pivot_at
+	_avatar.add_child(pivot)
+	_avatar_shape(CapsuleMesh.new(), Vector3(0.0, -0.17, 0.0), Vector3(0.2, 0.36, 0.2), suit, pivot).name = "Limb"
+	_avatar_shape(CylinderMesh.new(), Vector3(0.0, -0.35, 0.0), Vector3(0.215, 0.05, 0.215), trim, pivot)
+	_avatar_shape(SphereMesh.new(), Vector3(0.0, -0.35, -0.1), Vector3(0.14, 0.12, 0.06), shade, pivot)
+	_avatar_shape(CapsuleMesh.new(), Vector3(0.0, -0.5, 0.0), Vector3(0.185, 0.32, 0.185), suit, pivot)
+	_avatar_shape(CylinderMesh.new(), Vector3(0.0, -0.65, 0.0), Vector3(0.2, 0.05, 0.2), trim, pivot)
+	_avatar_shape(BoxMesh.new(), Vector3(0.0, -0.71, -0.05), Vector3(0.22, 0.12, 0.3), dark, pivot)
+	_avatar_shape(SphereMesh.new(), Vector3(0.0, -0.71, -0.18), Vector3(0.21, 0.12, 0.14), dark, pivot)
+	_avatar_shape(BoxMesh.new(), Vector3(0.0, -0.765, -0.06), Vector3(0.23, 0.03, 0.36), trim, pivot)
+	_legs.append(pivot)
+
+
+## A suit material: colour, how metallic and rough it is, and an optional glow (0 = none).
+func _suit_material(color: Color, metallic: float, glow: float, roughness: float) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
 	material.albedo_color = color
-	material.roughness = 0.85
+	material.metallic = metallic
+	material.roughness = roughness
 	if glow > 0.0:
 		material.emission_enabled = true
 		material.emission = color

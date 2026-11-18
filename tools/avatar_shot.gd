@@ -36,11 +36,12 @@ func _initialize() -> void:
 	var camera := Camera3D.new()
 	world.add_child(camera)
 	camera.current = true
-	var views := [["front", Vector3(0.0, 1.1, -3.2), 180.0], ["side", Vector3(3.2, 1.1, 0.0), 90.0], ["back", Vector3(0.0, 1.1, 3.2), 0.0]]
+	camera.fov = 40.0
+	var views := [["front", Vector3(0.0, 0.9, -3.4), 180.0], ["side", Vector3(3.4, 0.9, 0.0), 90.0], ["back", Vector3(0.0, 0.9, 3.4), 0.0], ["three_quarter", Vector3(2.5, 1.0, -2.5), 135.0], ["feet", Vector3(1.2, 0.35, -1.6), 143.0]]
 	for view in views:
 		camera.position = view[1]
-		camera.rotation_degrees = Vector3(-4, view[2], 0)
-		for i in 5:
+		camera.rotation_degrees = Vector3(-2, view[2], 0)
+		for i in 20:
 			await process_frame
 		var path := "%s/avatar_%s.png" % [out_dir, view[0]]
 		root.get_texture().get_image().save_png(path)

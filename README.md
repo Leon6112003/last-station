@@ -167,7 +167,7 @@ A survival-style title screen drawn in code: drifting stars, a dark planet with 
 
 ## Third person view and shift themes
 
-**V** switches between first person (default) and an over-the-shoulder third person view with a classic astronaut built from simple shapes (bulky white pressure suit, big round helmet with a gold reflective visor, chest control box with buttons and hoses, flag and mission patches, grey cuffs and knee rings, thick gloves and chunky boots; no backpack). Only the camera changes: collision, reach and rules are identical. The camera is pulled in front of walls so it never clips, and the body is hidden when a wall squeezes the camera against it. **C** puts the camera in front of the character, looking back at its face (you can still walk, but nothing can be aimed at or used in that view). Your choice is kept across shifts and retries.
+**V** switches between first person (default) and an over-the-shoulder third person view with a friendly cartoon astronaut built from simple shapes (round white suit with orange trim, an oversized helmet with a teal mirrored visor, side lamps and a small antenna, chest straps and a control panel with buttons, a belt with pouches and a buckle, a small lilac backpack with two orange tanks, jointed arms and legs with shoulder, elbow, knee and ankle rings, flag, mission and name patches, big gloves and chunky boots). Only the camera changes: collision, reach and rules are identical. The camera is pulled in front of walls so it never clips, and the body is hidden when a wall squeezes the camera against it. **C** puts the camera in front of the character, looking back at its face (you can still walk, but nothing can be aimed at or used in that view). Your choice is kept across shifts and retries.
 
 Each shift has its own colour theme (walls, floor, ceiling, haze and hub light): Midnight, Emerald, Ember, Orchid, Steel, then repeating. A retry keeps the shift's theme. Meaning colours never change: red is faulted, cyan is repaired. The theme name appears briefly at the start of the shift.
 
@@ -221,7 +221,7 @@ Everything is created in code from one tiny scene. Retrieval is plain keyword sc
 - **Harder walk (after a friend found it easy):** a zero-gravity zone drains reserve until a wall switch restores gravity, gas is harsher, and ORACLE questions cost reserve time.
 - **Levels:** a Rookie / Engineer / Survivor selector on the menu changes the reserve, hazards, help costs and score (see "Levels").
 - **Sound:** a survival soundscape and a two-layer theme song that gets more tense with danger (see "Sound and feel").
-- **Look:** a classic astronaut character (third person, **V**, and a front view, **C**), a proper bunk bed, and a station look with windows onto a planet, ceiling pipes, ribs and floor guide lights.
+- **Look:** a cartoon astronaut character (third person, **V**, and a front view, **C**), a proper bunk bed, and a station look with windows onto a planet, ceiling pipes, ribs and floor guide lights.
 - **Waking up:** you wake in bed only on the first shift of a run; later shifts and retries start you already awake.
 - **Smoother play:** anti-aliasing, a soft glow, and acceleration on movement.
 
