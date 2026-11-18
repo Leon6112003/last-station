@@ -23,7 +23,7 @@ const RESERVE_MIN_SECONDS := 180
 # ORACLE's diagnostic hint costs reserve time.
 const HINT_COST_SECONDS := 20
 # Every question asked to ORACLE costs reserve time (the manuals, M, are free).
-const ORACLE_QUESTION_COST_SECONDS := 5
+const ORACLE_QUESTION_COST_SECONDS := 10
 
 # Corridor hazards. Gas vents and spark gaps cost reserve time if you cross them while
 # they are active. Each one cycles: quiet, then a warning, then active.
@@ -99,20 +99,20 @@ const LEVEL_ENGINEER := 1
 const LEVEL_SURVIVOR := 2
 const LEVEL_NAMES: Array[String] = ["Rookie", "Engineer", "Survivor"]
 const LEVEL_BLURBS: Array[String] = [
-	"More time, weaker gas and gravity, free ORACLE questions.",
+	"More time, weaker gas and gravity, cheaper ORACLE questions.",
 	"The standard game.",
 	"Less time, deadly gas and gravity, costly help.",
 ]
 const RESERVE_MAX_SECONDS := 480      # the largest starting reserve of any level
 const LEVELS: Array[Dictionary] = [
 	{"reserve": 480, "min": 240, "gas": 6.0, "gravity_penalty": 5.0, "gravity_off": 15.0,
-		"oracle": 0, "hint": 10, "surge": 8, "confirm": 5, "score": 0.6},
+		"oracle": 5, "hint": 10, "surge": 8, "confirm": 5, "score": 0.6},
 	{"reserve": RESERVE_START_SECONDS, "min": RESERVE_MIN_SECONDS, "gas": GAS_DRAIN_PER_SECOND,
 		"gravity_penalty": GRAVITY_TOUCH_PENALTY_SECONDS, "gravity_off": GRAVITY_OFF_SECONDS,
 		"oracle": ORACLE_QUESTION_COST_SECONDS, "hint": HINT_COST_SECONDS,
 		"surge": SURGE_PENALTY_SECONDS, "confirm": WRONG_CONFIRM_PENALTY_SECONDS, "score": 1.0},
 	{"reserve": 270, "min": 150, "gas": 20.0, "gravity_penalty": 20.0, "gravity_off": 6.0,
-		"oracle": 10, "hint": 40, "surge": 30, "confirm": 20, "score": 1.4},
+		"oracle": 20, "hint": 40, "surge": 30, "confirm": 20, "score": 1.4},
 ]
 ## The selected level (set from the menu or the save file). Defaults to ENGINEER.
 static var level: int = LEVEL_ENGINEER

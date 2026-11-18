@@ -142,8 +142,8 @@ func _test_oracle_cost() -> void:
 	var start := gm.reserve
 	var charged := []
 	gm.oracle_charged.connect(func(seconds: int) -> void: charged.append(seconds))
-	_check(gm.charge_oracle_question() == Rules.ORACLE_QUESTION_COST_SECONDS and is_equal_approx(gm.reserve, start - 5.0), "each ORACLE question costs 5 s of reserve")
-	_check(charged == [5] and gm.oracle_questions == 1 and gm.mistakes == 0, "the cost is announced, counted and is not a mistake")
+	_check(gm.charge_oracle_question() == Rules.ORACLE_QUESTION_COST_SECONDS and is_equal_approx(gm.reserve, start - 10.0), "each ORACLE question costs 10 s of reserve (Engineer)")
+	_check(charged == [10] and gm.oracle_questions == 1 and gm.mistakes == 0, "the cost is announced, counted and is not a mistake")
 	gm.reserve = 3.0
 	_check(gm.charge_oracle_question() == 2 and is_equal_approx(gm.reserve, 1.0), "a question can never take the last second of reserve")
 	_check(gm.charge_oracle_question() == 0 and gm.state == GameManager.State.PLAYING, "with no spare reserve a question is free and the shift continues")
@@ -215,7 +215,7 @@ func _test_in_the_real_scene() -> void:
 	var before_question := gm.reserve
 	main._open_oracle()
 	main._oracle_panel.submit_text("how do I fix the power breakers")
-	_check(is_equal_approx(gm.reserve, before_question - float(Rules.ORACLE_QUESTION_COST_SECONDS)), "asking ORACLE in the real scene costs 5 s")
+	_check(is_equal_approx(gm.reserve, before_question - float(Rules.ORACLE_QUESTION_COST_SECONDS)), "asking ORACLE in the real scene costs 10 s")
 	main._close_oracle()
 	for zone in main._station["hazards"]:
 		_check((zone as HazardZone).hit.is_connected(main._on_hazard_zone_hit), "the %s zone is wired to the game" % (zone as HazardZone).name)
