@@ -80,15 +80,21 @@ func _test_menu_selector() -> void:
 	for i in 3:
 		any_lit = any_lit or (buttons[i] as Button).button_pressed
 	_check(not any_lit, "no level button is highlighted when the menu opens")
-	var blurb := menu.find_children("*", "Label", true, false).filter(func(l: Node) -> bool: return (l as Label).text.begins_with("Survivor:"))
-	_check(not blurb.is_empty(), "a line under the buttons names the level in use")
+	var asks := menu.find_children("*", "Label", true, false).filter(func(l: Node) -> bool: return (l as Label).text == "Choose a level to begin.")
+	_check(not asks.is_empty(), "a line under the buttons asks the player to choose a level")
+	var play_button := buttons[3] as Button
+	_check(play_button.text == "Play" and play_button.disabled, "Play is off until a level is chosen")
 	(buttons[0] as Button).pressed.emit()
+	_check(not play_button.disabled, "choosing a level turns Play on")
+	var named := menu.find_children("*", "Label", true, false).filter(func(l: Node) -> bool: return (l as Label).text.begins_with("Rookie:"))
+	_check(not named.is_empty(), "the line under the buttons then names the chosen level")
 	_check(_picked == [0] and (buttons[0] as Button).button_pressed and not (buttons[2] as Button).button_pressed, "clicking a level reports it and highlights only that level")
 	menu.set_level(Rules.LEVEL_SURVIVOR)
 	any_lit = false
 	for i in 3:
 		any_lit = any_lit or (buttons[i] as Button).button_pressed
 	_check(not any_lit, "reopening the menu clears the highlight again")
+	_check(play_button.disabled, "reopening the menu turns Play off again")
 	menu.queue_free()
 	await process_frame
 

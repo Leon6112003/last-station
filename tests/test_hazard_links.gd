@@ -156,7 +156,7 @@ func _test_real_game() -> void:
 				gone += 1
 		elif node.visible and node.collision_layer != 0:
 			kept += 1
-	_check(gone == 2 and kept == 2, "an offline grid's two wall switches disappear; the second grid's stay (%d gone, %d kept)" % [gone, kept])
+	_check(gone == 1 and kept == 1, "an offline grid's wall switch disappears; the second grid's stays (%d gone, %d kept)" % [gone, kept])
 	# Using an offline grid's switch.
 	var switch: Interactable
 	for item in main._station["gravity_switches"]:

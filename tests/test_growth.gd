@@ -57,7 +57,7 @@ func _test_station() -> void:
 		var gravity_zones: Array = station["gravity_zones"]
 		var switches: Array = station["gravity_switches"]
 		_check(gravity_zones.size() == Rules.gravity_count(run) and station["gravity"] == gravity_zones[0], "shift %d builds %d gravity zone(s)" % [run, Rules.gravity_count(run)])
-		_check(switches.size() == 2 * gravity_zones.size(), "shift %d has two wall switches for each grid" % run)
+		_check(switches.size() == gravity_zones.size(), "shift %d has one wall switch for each grid" % run)
 		var ids := {}
 		var all_linked := true
 		for item in switches:

@@ -63,7 +63,9 @@ const ROOM_LEAK_EXTRA_QUIET := 3.0          # room leaks are quiet this much lon
 const ROOM_LEAK_VENTING_FACTOR := 0.6       # ...and vent for this share of the corridor vents' time
 const GRAVITY_X := 30.0                       # the first gravity zone, between Oxygen and Comms
 const GRAVITY_XS := [30.0, 42.0]              # ...and the second, between Comms and Cooling (from shift 3)
-const GRAVITY_SWITCH_DISTANCE := 3.5          # the two off-switches stand this far either side
+const CRYO_TERMINAL_SPACING := 1.1            # gap between the four crew-log terminals
+const CRYO_TERMINAL_WIDTH := 0.7
+const GRAVITY_SWITCH_DISTANCE := 3.5          # the off-switch stands this far west of the zone's centre
 
 const WINDOW_XS := [12.0, 24.0, 36.0, 48.0]        # viewports onto space in the corridor's south wall
 const WINDOW_HALF_WIDTH := 1.6
@@ -105,7 +107,7 @@ const FONT_SMALL := 22
 ##   "room_leaks": {room_id: HazardZone},        # gas leaks at the Oxygen console and (in SURGE) the Cooling console
 ##   "gravity": GravityZone,                         # the first zero-gravity zone, between Oxygen and Comms
 ##   "gravity_zones": Array[GravityZone],                 # every zero-gravity zone (a second one from shift 3)
-##   "gravity_switches": Array[Interactable],      # the two wall switches that restore gravity for a while
+##   "gravity_switches": Array[Interactable],      # the wall switch (one per zone) that restores gravity for a while
 ##   "protocol_board": Label3D,                  # big "PROTOCOL A/B" sign in the bedroom
 ##   "room_floors": {room_id: StandardMaterial3D}, # tinted floor patch; brightens when repaired
 ##   "room_strips": {room_id: StandardMaterial3D}, # ceiling light strip: dim red, then bright cyan
@@ -348,7 +350,7 @@ static func build(parent: Node3D, puzzles: Dictionary, theme: Dictionary = {}, r
 		_add_screen(parent, Vector3(gas_x, 1.9, HUB_FACE_Z - PLATE_OFFSET - 0.1), Vector2(2.2, 0.55))
 		_add_label(parent, "GAS VENT\nWAIT FOR GREY LAMP", Vector3(gas_x, 1.9, HUB_FACE_Z - 0.1), 18, Color(0.5, 1.0, 0.6))
 
-	# Gravity zones (one, and a second from shift 3), each with two wall switches that restore gravity for a while for a while.
+	# Gravity zones (one, and a second from shift 3), each with one wall switch (on the entry side) that restores gravity for a while.
 	var gravity_zones: Array[GravityZone] = []
 	var gravity_switches: Array[Interactable] = []
 	for grid_index in Rules.gravity_count(run_number):
@@ -356,16 +358,16 @@ static func build(parent: Node3D, puzzles: Dictionary, theme: Dictionary = {}, r
 		var gravity := GravityZone.create(Vector3(grid_x, 0.0, 0.0), HUB_FRONT_Z - HUB_BACK_Z, Rules.WALL_HEIGHT, run_number)
 		parent.add_child(gravity)
 		gravity_zones.append(gravity)
-		for side in [-1.0, 1.0]:
-			var switch_x: float = grid_x + side * GRAVITY_SWITCH_DISTANCE
-			var switch_id := "gravity_switch_%s%s" % ["" if grid_index == 0 else "%d_" % (grid_index + 1), "west" if side < 0.0 else "east"]
-			var gravity_switch := _add_interactable(
-				parent, switch_id, "RESTORE GRAVITY (%d s)" % int(gravity.off_seconds),
-				Vector3(switch_x, TERMINAL_HEIGHT * 0.5, HUB_FRONT_Z - 0.25), Vector3(0.9, TERMINAL_HEIGHT, 0.5), Rules.COLOR_VIOLET)
-			gravity_switch.set_meta("gravity_zone", gravity)
-			gravity_switches.append(gravity_switch)
-			interactables.append(gravity_switch)
-			_add_label(parent, "GRAVITY\nCONTROL", Vector3(switch_x, 1.35, HUB_FRONT_Z - 0.25 - 0.25 - 0.01), 28, Rules.COLOR_GOLD, 180.0)
+		# One switch, on the west (entry) side, so the player can restore gravity before crossing.
+		var switch_x: float = grid_x - GRAVITY_SWITCH_DISTANCE
+		var switch_id := "gravity_switch_%swest" % ("" if grid_index == 0 else "%d_" % (grid_index + 1))
+		var gravity_switch := _add_interactable(
+			parent, switch_id, "RESTORE GRAVITY (%d s)" % int(gravity.off_seconds),
+			Vector3(switch_x, TERMINAL_HEIGHT * 0.5, HUB_FRONT_Z - 0.25), Vector3(0.9, TERMINAL_HEIGHT, 0.5), Rules.COLOR_VIOLET)
+		gravity_switch.set_meta("gravity_zone", gravity)
+		gravity_switches.append(gravity_switch)
+		interactables.append(gravity_switch)
+		_add_label(parent, "GRAVITY\nCONTROL", Vector3(switch_x, 1.35, HUB_FRONT_Z - 0.25 - 0.25 - 0.01), 28, Rules.COLOR_GOLD, 180.0)
 
 	return {
 		"spawn": SPAWN_POSITION,
@@ -654,7 +656,7 @@ static func _add_cryo_bay(parent: Node3D, theme: Dictionary, interactables: Arra
 	_add_light(parent, Vector3(cx, 2.6, room_center_z), Color(0.5, 0.75, 1.0), 1.3, 7.0)
 	_add_flat(parent, "RoomFloor", Vector3(cx, 0.011, room_center_z), Vector2(ROOM_HALF_WIDTH * 2.0 - 0.3, room_depth - 0.3), Color(0.12, 0.2, 0.34))
 	_add_glow_box(parent, Vector3(cx, h - 0.04, room_center_z), Vector3(0.25, 0.05, room_depth - 1.0), _glow_material(Color(0.5, 0.75, 1.0), 0.6))
-	_add_label(parent, "THE CREW SLEEPS", Vector3(cx, 2.75, ROOM_FACE_Z), 36, Color(0.6, 0.85, 1.0))
+	_add_label(parent, "CREW IN HIBERNATION", Vector3(cx, 2.75, ROOM_FACE_Z), 36, Color(0.6, 0.85, 1.0))
 
 	# Six pods, three along each side wall. Each has a solid base, a glass lid, a sleeper
 	# in a coloured suit, and a name plate facing the middle of the room.
@@ -674,37 +676,62 @@ static func _add_cryo_bay(parent: Node3D, theme: Dictionary, interactables: Arra
 		pods.append(glow)
 		_add_glow_box(parent, Vector3(pod_x - side * 0.38, 0.45, pod_z), Vector3(0.05, 0.08, 1.2), glow)   # a light strip on the inner side
 		_add_glow_box(parent, Vector3(pod_x, 0.96, pod_z), Vector3(0.84, 0.5, 1.2), glass)
-		# The sleeper: a capsule lying along the pod in a suit colour, with a head.
-		var suit := _solid_material(CrewLogs.CREW[i]["suit"])
-		var body := CapsuleMesh.new()
-		body.radius = 0.15
-		body.height = 0.95
-		var body_instance := MeshInstance3D.new()
-		body_instance.mesh = body
-		body_instance.material_override = suit
-		body_instance.position = Vector3(pod_x, 0.82, pod_z + 0.05)
-		body_instance.rotation.x = PI * 0.5
-		parent.add_child(body_instance)
-		var head := SphereMesh.new()
-		head.radius = 0.12
-		head.height = 0.24
-		var head_instance := MeshInstance3D.new()
-		head_instance.mesh = head
-		head_instance.material_override = skin
-		head_instance.position = Vector3(pod_x, 0.84, pod_z - 0.5)
-		parent.add_child(head_instance)
-		_add_label(parent, "%s\n%s" % [CrewLogs.CREW[i]["pod"], CrewLogs.CREW[i]["name"]],
+		# The sleeper: a person lying on their back, head toward the back wall (see _add_sleeper).
+		_add_sleeper(parent, Vector3(pod_x, 0.66, pod_z), CrewLogs.CREW[i]["suit"], skin)
+		_add_label(parent, "%s\n%s\nHIBERNATING" % [CrewLogs.CREW[i]["pod"], CrewLogs.CREW[i]["name"]],
 			Vector3(pod_x - side * 0.46, 1.4, pod_z), 16, Color(0.8, 0.92, 1.0), -90.0 * side)
 
 	# Four log terminals along the back wall.
 	for n in CrewLogs.count():
-		var terminal_x := cx + (float(n) - 1.5) * 1.5
+		# Slim terminals grouped in the middle, so they stay clear of the pods' name plates.
+		var terminal_x := cx + (float(n) - 1.5) * CRYO_TERMINAL_SPACING
 		var terminal := _add_interactable(
 			parent, "crew_log_%d" % (n + 1), "READ CREW LOG %d" % (n + 1),
-			Vector3(terminal_x, TERMINAL_HEIGHT * 0.5, ROOM_BACK_Z + 0.4), Vector3(0.9, TERMINAL_HEIGHT, 0.4), Rules.COLOR_CYAN)
+			Vector3(terminal_x, TERMINAL_HEIGHT * 0.5, ROOM_BACK_Z + 0.4), Vector3(CRYO_TERMINAL_WIDTH, TERMINAL_HEIGHT, 0.4), Rules.COLOR_CYAN)
 		interactables.append(terminal)
-		_add_label(parent, "CREW\nLOG %d" % (n + 1), Vector3(terminal_x, 1.35, ROOM_BACK_Z + 0.4 + 0.2 + 0.01), 28, Color(0.06, 0.05, 0.12), 0.0, 0)
+		_add_label(parent, "CREW\nLOG %d" % (n + 1), Vector3(terminal_x, 1.35, ROOM_BACK_Z + 0.4 + 0.2 + 0.01), 22, Color(0.06, 0.05, 0.12), 0.0, 0)
 	return pods
+
+
+## A sleeping crew member lying on their back along the pod (head toward -Z): a head, a torso,
+## two arms folded at the sides, two legs and boots, all built from simple rounded shapes.
+## `at` is the middle of the body at the height of the mattress.
+static func _add_sleeper(parent: Node3D, at: Vector3, suit_colour: Color, skin: StandardMaterial3D) -> void:
+	var suit := _solid_material(suit_colour)
+	var boots := _solid_material(suit_colour.darkened(0.55))
+	_add_sleeper_part(parent, SphereMesh.new(), skin, at + Vector3(0.0, 0.04, -0.5), Vector3.ONE * 0.22)         # head
+	_add_sleeper_part(parent, BoxMesh.new(), suit, at + Vector3(0.0, 0.0, -0.2), Vector3(0.34, 0.16, 0.42))     # torso
+	for side in [-1.0, 1.0]:
+		_add_sleeper_limb(parent, suit, at + Vector3(side * 0.22, 0.0, -0.18), 0.045, 0.4)                       # arm
+		_add_sleeper_part(parent, SphereMesh.new(), skin, at + Vector3(side * 0.22, 0.0, 0.05), Vector3.ONE * 0.09)   # hand
+		_add_sleeper_limb(parent, suit, at + Vector3(side * 0.09, -0.01, 0.2), 0.06, 0.5)                        # leg
+		_add_sleeper_part(parent, BoxMesh.new(), boots, at + Vector3(side * 0.09, -0.01, 0.5), Vector3(0.11, 0.09, 0.16))   # boot
+
+
+static func _add_sleeper_part(parent: Node3D, mesh: Mesh, material: Material, position: Vector3, size: Vector3) -> void:
+	if mesh is SphereMesh:
+		(mesh as SphereMesh).radius = size.x * 0.5
+		(mesh as SphereMesh).height = size.x
+	elif mesh is BoxMesh:
+		(mesh as BoxMesh).size = size
+	var instance := MeshInstance3D.new()
+	instance.mesh = mesh
+	instance.material_override = material
+	instance.position = position
+	parent.add_child(instance)
+
+
+## A rounded limb lying along Z.
+static func _add_sleeper_limb(parent: Node3D, material: Material, position: Vector3, radius: float, length: float) -> void:
+	var capsule := CapsuleMesh.new()
+	capsule.radius = radius
+	capsule.height = length
+	var instance := MeshInstance3D.new()
+	instance.mesh = capsule
+	instance.material_override = material
+	instance.position = position
+	instance.rotation.x = PI * 0.5
+	parent.add_child(instance)
 
 
 ## Two little shapes beside a room's name, drawn from bars: a cross (faulted) and a tick

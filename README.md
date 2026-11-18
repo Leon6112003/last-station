@@ -142,7 +142,7 @@ The station is one long corridor (about 70 m) with the crew quarters, Power, Oxy
 - **Two gas vents** (one between the quarters and Power, one between Power and Oxygen): a lamp above each is grey (quiet), amber (warning) or red (venting). Standing in venting gas costs 12 reserve seconds per second. Wait for grey.
 - **Hazards grow with the shift:** each later shift the gas vents are quiet 0.5 s less (to a floor of 1.5 s), vent 0.5 s longer (to 9 s) and spread 1 m further (to 10 m), and a wall switch keeps gravity on 1 s less (never under half its time). From shift 3 a **second zero-gravity zone** covers the corridor between Comms and Cooling, with its own two switches. Shift 1 is exactly as before. The notice at the start of a shift says "HAZARDS GROW", or "A SECOND ZERO-GRAVITY ZONE" on shift 3.
 - **Repairs switch off hazards (hazards and puzzles affect each other):** repairing **Comms** restores gravity in the first zero-gravity zone for good, and **Cooling** in the second. Repairing **Oxygen** seals the corridor vent between Power and Oxygen. Two rooms also have **gas leaks right at their console**: the Oxygen room always, until Oxygen is repaired, and the Cooling room only while the reactor state is SURGE, until Cooling is repaired. A leak is kinder than a corridor vent (3 s longer quiet spell, 60% of the venting time) and has a warning sign and a lamp. So the walk back to the reboot terminal is safer than the walk out. One notice names the repair and everything it switched off.
-- **Zero-gravity zone** (between Oxygen and Comms; the second one, from shift 3, is between Comms and Cooling): a violet haze with drifting cubes where the gravity generator has failed. You can walk in, but you float: half speed, a slow drift upward, and every second inside costs reserve (2 s on Engineer). A **wall switch** on each side (press **E**) restores gravity for 10 seconds; the haze flickers before gravity fails again, and it waits while anyone is inside.
+- **Zero-gravity zone** (between Oxygen and Comms; the second one, from shift 3, is between Comms and Cooling): a violet haze with faint glowing specks drifting upward where the gravity generator has failed. You can walk in, but you float: half speed, a slow drift upward, and every second inside costs reserve (2 s on Engineer). A **wall switch** on each side (press **E**) restores gravity for 10 seconds; the haze flickers before gravity fails again, and it waits while anyone is inside.
 - **ORACLE costs time:** every question asked to ORACLE costs 5 reserve seconds (never the last second). The manuals (**M**) and the hint button's own 20 s cost are separate; the manuals are free.
 - Hazards use the shift's real reserve and are not counted as puzzle mistakes. They start in a fixed state each attempt, so a retry plays the same walk.
 - **Waking up in bed:** a new run starts with you lying in the lower bunk, eyes shut, looking up at the bunk above. Your eyes open, you blink, sit up, turn toward the room and stand, facing the door, about 6 seconds in all, with a pulsing red alarm. Movement, looking and interacting are locked until you are up; a key press skips it after 2 seconds. Only the very first shift of a run does this: after a shift, or on a retry, you are already awake and simply fade in standing by the bunk.
@@ -199,7 +199,7 @@ Everything is created in code from one tiny scene. Retrieval is plain keyword sc
 ```
 ./tests/run_all.sh        # needs `godot` on PATH
 ```
-31 headless test files, 1275 checks, all passing at the time of writing (see `docs/TEST_REPORT.md`). A few tests print an ERROR/WARNING on purpose.
+31 headless test files, 1287 checks, all passing at the time of writing (see `docs/TEST_REPORT.md`). A few tests print an ERROR/WARNING on purpose.
 
 ## Changes since the original spec
 
@@ -219,7 +219,7 @@ Everything is created in code from one tiny scene. Retrieval is plain keyword sc
 - **Fourth system, Cooling (added later):** a reactor room past Comms with a CORE TEMP and a REACTOR state; the coolant flow is a formula that differs by protocol, and the core cools from orange to cyan when repaired. Reboot now needs 4/4.
 - **Hints:** ORACLE's Get a hint button costs reserve time (20 s on Engineer). The hint is computed by the game, not the AI.
 - **Harder walk (after a friend found it easy):** a zero-gravity zone drains reserve until a wall switch restores gravity, gas is harsher, and ORACLE questions cost reserve time.
-- **Levels:** a Rookie / Engineer / Survivor selector on the menu changes the reserve, hazards, help costs and score (see "Levels").
+- **Levels:** a Rookie / Engineer / Survivor selector on the menu (you pick a level before Play turns on) changes the reserve, hazards, help costs and score (see "Levels").
 - **Sound:** a survival soundscape and a two-layer theme song that gets more tense with danger (see "Sound and feel").
 - **Look:** a cartoon astronaut character (third person, **V**, and a front view, **C**), a proper bunk bed, and a station look with windows onto a planet, ceiling pipes, ribs and floor guide lights.
 - **Waking up:** you wake in bed only on the first shift of a run; later shifts and retries start you already awake.

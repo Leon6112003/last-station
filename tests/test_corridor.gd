@@ -10,6 +10,7 @@ func _initialize() -> void:
 	_test_hazard_cycle()
 	_test_gas_damage()
 	_test_gravity()
+	_test_particle_effects()
 	_test_oracle_cost()
 	_test_manager_damage()
 	_test_doors()
@@ -109,6 +110,29 @@ func _test_gravity() -> void:
 	_check(is_equal_approx(again.off_seconds_left(), Rules.GRAVITY_OFF_SECONDS), "pressing the switch again starts the time over")
 	gravity.free()
 	again.free()
+
+
+func _test_particle_effects() -> void:
+	var gas := _gas()
+	var puffs := gas.get_node("GasPuffs") as CPUParticles3D
+	var wisps := gas.get_node("GasWisps") as CPUParticles3D
+	_check(puffs != null and wisps != null, "a gas vent has puff and wisp particles")
+	_check(not puffs.emitting and not wisps.emitting, "a quiet vent shows no gas particles")
+	gas.tick(Rules.GAS_OFF_SECONDS + 0.1, false)
+	_check(wisps.emitting and not puffs.emitting, "a warning shows only amber wisps")
+	gas.tick(Rules.GAS_WARN_SECONDS + 0.1, false)
+	_check(puffs.emitting and not wisps.emitting, "a venting vent shows green puffs")
+	gas.seal()
+	_check(not puffs.emitting and not wisps.emitting, "a sealed vent shows no particles")
+	var gravity := _gravity()
+	var sparkles := gravity.get_node("AntigravitySparkles") as CPUParticles3D
+	_check(sparkles != null and sparkles.emitting, "a failed gravity zone shows rising sparkles")
+	gravity.switch_off()
+	_check(not sparkles.emitting, "the sparkles stop when gravity is restored")
+	gravity.go_offline()
+	_check(not sparkles.emitting, "a repaired zone never sparkles")
+	gas.free()
+	gravity.free()
 
 
 func _test_oracle_cost() -> void:

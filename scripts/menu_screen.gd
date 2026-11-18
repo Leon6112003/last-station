@@ -41,6 +41,8 @@ var _intro_time: float = 0.0
 var _flicker_timer: float = 3.0
 var _flicker_left: int = 0
 var _level_buttons: Array[Button] = []
+var _play_button: Button
+var _level_picked: bool = false   ## a level was clicked since the menu opened (Play stays off until then)
 var _level_blurb: Label
 var _settings_button: Button
 var _modifier_buttons: Array[Button] = []
@@ -56,16 +58,22 @@ static func create(on_play: Callable, on_how_to_play: Callable, on_quit: Callabl
 	return screen
 
 
-## Shows which level is in use. The buttons are not highlighted when the menu opens; a
-## button lights up only once the player clicks it (`highlight`). The line under the buttons
-## always names the level in use.
+## Called when the menu opens (no `highlight`) and when a level is clicked (`highlight`). When
+## the menu opens no level is lit and Play is off, so the player has to pick a level first; the
+## line under the buttons asks for it. Clicking a level lights it, names it and turns Play on.
 func set_level(level: int, highlight: bool = false) -> void:
 	if _level_buttons.is_empty():
 		return
 	var index := clampi(level, 0, Rules.LEVEL_NAMES.size() - 1)
 	for i in _level_buttons.size():
 		_level_buttons[i].set_pressed_no_signal(highlight and i == index)
-	_level_blurb.text = "%s: %s" % [Rules.LEVEL_NAMES[index], Rules.LEVEL_BLURBS[index]]
+	_level_picked = highlight
+	if highlight:
+		_level_blurb.text = "%s: %s" % [Rules.LEVEL_NAMES[index], Rules.LEVEL_BLURBS[index]]
+	else:
+		_level_blurb.text = "Choose a level to begin."
+	if _play_button != null:
+		_play_button.disabled = not _level_picked
 
 
 func _build(on_play: Callable, on_how_to_play: Callable, on_quit: Callable, play_intro: bool, on_level: Callable, level: int, on_modifier: Callable, modifiers: int) -> void:
@@ -136,6 +144,8 @@ func _build(on_play: Callable, on_how_to_play: Callable, on_quit: Callable, play
 	if on_modifier.is_valid():
 		_build_modifier_selector(on_modifier, modifiers)
 	var play := _make_button("Play", on_play, true)
+	_play_button = play
+	play.disabled = not _level_buttons.is_empty() and not _level_picked
 	_column.add_child(play)
 	_column.add_child(_make_button("How to Play", on_how_to_play, false))
 	_column.add_child(_make_button("Quit", on_quit, false))
@@ -330,6 +340,8 @@ func _make_button(text: String, action: Callable, primary: bool) -> Button:
 	button.add_theme_stylebox_override("hover", _button_style(Color(accent, 0.2), accent))
 	button.add_theme_stylebox_override("pressed", _button_style(Color(accent, 0.35), accent))
 	button.add_theme_stylebox_override("focus", _button_style(Color(accent, 0.12), Rules.COLOR_GOLD))
+	button.add_theme_stylebox_override("disabled", _button_style(Color(0.05, 0.07, 0.16, 0.5), Color(1, 1, 1, 0.15)))
+	button.add_theme_color_override("font_disabled_color", Color(1, 1, 1, 0.3))
 	button.add_theme_color_override("font_hover_color", accent)
 	button.add_theme_color_override("font_focus_color", Color.WHITE)
 	button.pressed.connect(action)

@@ -23,6 +23,8 @@ var _exposed: bool = false           # already reported damage during this stay
 var _cloud_material: StandardMaterial3D
 var _lamp_material: StandardMaterial3D
 var _light: OmniLight3D
+var _puffs: CPUParticles3D           # drifting green gas while venting
+var _wisps: CPUParticles3D           # a few amber wisps during the warning
 var _phase_label: Label3D
 var cues: bool = true               ## show a word (WAIT / SOON / GAS!) beside the lamp colour
 
@@ -106,7 +108,7 @@ func _build() -> void:
 	_phase_label.position = Vector3(0.0, size.y * 0.5 - 0.5, 0.0)
 	add_child(_phase_label)
 
-	# A translucent cloud filling the corridor section.
+	# A very faint haze filling the corridor section (the drifting puffs below carry the look, so the box edges stay hidden).
 	_cloud_material = StandardMaterial3D.new()
 	_cloud_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_cloud_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -122,6 +124,14 @@ func _build() -> void:
 	_light.omni_range = 6.0
 	_light.light_color = Color(0.3, 1.0, 0.45)
 	add_child(_light)
+
+	# Particles: soft green puffs roll through the venting zone; a few amber wisps warn first.
+	_puffs = ParticleFx.make("GasPuffs", Color(0.3, 0.85, 0.45, 0.32), size * Vector3(0.95, 0.7, 0.9), 40, 2.8, 1.1, 2.2, 0.35, false)
+	_puffs.position.y = -size.y * 0.2
+	add_child(_puffs)
+	_wisps = ParticleFx.make("GasWisps", Color(0.85, 0.65, 0.2, 0.22), size * Vector3(0.9, 0.4, 0.8), 10, 2.4, 0.7, 1.4, 0.25, false)
+	_wisps.position.y = -size.y * 0.3
+	add_child(_wisps)
 	_update_visuals()
 
 
@@ -160,10 +170,12 @@ func _update_visuals() -> void:
 		Phase.OFF:
 			_cloud_material.albedo_color = Color(0.3, 1.0, 0.45, 0.0)
 		Phase.WARN:
-			_cloud_material.albedo_color = Color(1.0, 0.8, 0.2, 0.06 + 0.08 * pulse)
+			_cloud_material.albedo_color = Color(1.0, 0.8, 0.2, 0.02 + 0.03 * pulse)
 		Phase.ON:
-			_cloud_material.albedo_color = Color(0.3, 1.0, 0.45, 0.32 + 0.1 * pulse)
+			_cloud_material.albedo_color = Color(0.3, 1.0, 0.45, 0.07 + 0.03 * pulse)
 	_light.light_energy = 0.9 if current == Phase.ON else 0.0
+	_puffs.emitting = current == Phase.ON
+	_wisps.emitting = current == Phase.WARN
 	_phase_label.visible = cues
 	match current:
 		Phase.OFF:

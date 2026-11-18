@@ -2,7 +2,7 @@ class_name GravityZone
 extends Node3D
 ## A stretch of corridor where the gravity generator has failed. While the zone is ACTIVE the
 ## player floats: slower, drifting up off the floor, and every second inside costs reserve
-## time. Two wall switches (one on each side) bring gravity back for a while; the zone flickers
+## time. One wall switch (on the entry side) brings gravity back for a while; the zone flickers
 ## before it fails again, and it will not fail around someone standing in it.
 ## It only reports the drain with a signal; GameManager decides what it costs.
 
@@ -12,7 +12,6 @@ signal state_changed(armed: bool)       ## armed = gravity is OFF (the hazard is
 const ZONE_LENGTH := 6.0                ## metres along the corridor
 const DRAIN_INTERVAL := 1.0             ## seconds between drains while the player floats here
 const DRAIN_FRACTION := 0.2             ## of the level's hazard penalty, per second spent floating
-const MOTE_COUNT := 14                  ## little floating cubes that show the zone is weightless
 
 var armed: bool = true                  ## true = gravity is off here (active hazard)
 var corridor_width: float = 3.0
@@ -28,8 +27,9 @@ var offline: bool = false
 var _sensor: Area3D
 var _volume: MeshInstance3D
 var _volume_material: StandardMaterial3D
-var _motes: Array[MeshInstance3D] = []
 var _light: OmniLight3D
+var _sparkles: CPUParticles3D          # glowing specks drifting upward while gravity is off
+var _streaks: CPUParticles3D           # larger, slower violet glints
 var _label: Label3D
 var _floater: PlayerController = null   ## the player currently inside, if any
 
@@ -74,23 +74,13 @@ func _build() -> void:
 	_volume.position.y = height * 0.5
 	add_child(_volume)
 
-	# Small cubes that hang and drift in the air.
-	var mote_material := StandardMaterial3D.new()
-	mote_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mote_material.albedo_color = Rules.COLOR_CYAN
-	for i in MOTE_COUNT:
-		var mote_mesh := BoxMesh.new()
-		mote_mesh.size = Vector3.ONE * 0.12
-		var mote := MeshInstance3D.new()
-		mote.mesh = mote_mesh
-		mote.material_override = mote_material
-		var fraction := float(i) / float(MOTE_COUNT)
-		mote.position = Vector3(
-			(fraction - 0.5) * (ZONE_LENGTH - 0.8),
-			0.4 + fmod(float(i) * 0.73, 1.0) * (height - 0.8),
-			sin(float(i) * 2.1) * (corridor_width * 0.4))
-		add_child(mote)
-		_motes.append(mote)
+	# Soft, dim specks (plain blending, kept under the glow threshold so they never bloom into a white blob).
+	_sparkles = ParticleFx.make("AntigravitySparkles", Color(0.55, 0.8, 0.95, 0.55), Vector3(ZONE_LENGTH - 0.4, height * 0.6, corridor_width - 0.4), 22, 3.2, 0.06, 0.12, 0.4, false)
+	_sparkles.position.y = height * 0.35
+	add_child(_sparkles)
+	_streaks = ParticleFx.make("AntigravityGlints", Color(0.5, 0.35, 0.8, 0.3), Vector3(ZONE_LENGTH - 0.4, height * 0.5, corridor_width - 0.4), 8, 3.8, 0.18, 0.32, 0.25, false)
+	_streaks.position.y = height * 0.3
+	add_child(_streaks)
 
 	_light = OmniLight3D.new()
 	_light.omni_range = 6.0
@@ -149,16 +139,6 @@ func _physics_process(delta: float) -> void:
 		_floater.zero_g = true
 
 
-func _process(delta: float) -> void:
-	# The motes drift lazily; purely visual.
-	if _volume == null or not armed:
-		return
-	for i in _motes.size():
-		var mote := _motes[i]
-		mote.position.y += sin(_flicker_time * 0.8 + float(i)) * 0.15 * delta
-		mote.rotation += Vector3(0.3, 0.5, 0.2) * delta
-
-
 func _exit_tree() -> void:
 	_release_floater()
 
@@ -199,8 +179,8 @@ func _refresh_visuals() -> void:
 	var flicker_on := fmod(_flicker_time, 0.3) < 0.15
 	var shown := armed or (warning and flicker_on)
 	_volume.visible = shown
-	for mote in _motes:
-		mote.visible = shown
+	_sparkles.emitting = armed
+	_streaks.emitting = armed
 	_light.light_color = Rules.COLOR_VIOLET if armed else Rules.COLOR_CYAN
 	_light.light_energy = 1.4 if armed else 0.4
 	if offline:
