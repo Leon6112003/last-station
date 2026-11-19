@@ -33,6 +33,8 @@ var _lying_local: Vector3 = Vector3.ZERO   # where the eyes are while lying, rel
 var _camera_base_y: float = 0.0
 var third_person: bool = false
 var zero_g: bool = false      # set by a failed gravity zone while the player is inside it
+var _hover_done: bool = false # the first lift-off in this zone has finished (or was cancelled by Shift)
+var _float_pose: float = 0.0  # 0 = walking pose, 1 = swimming pose (body flat, legs kicking, arms reaching)
 var front_view: bool = false   # third person only: the camera is in front, looking back at the face
 var _avatar: Node3D
 var _legs: Array[Node3D] = []
@@ -53,6 +55,9 @@ const ZERO_G_SPEED_FACTOR := 0.7      # floating: a bit slower than walking
 const ZERO_G_VERTICAL_FACTOR := 0.5   # rising and sinking (Space / Shift) is slower than moving sideways
 const ZERO_G_RATE_FACTOR := 0.1       # and only a slow push to start or stop (you glide on after letting go)
 const ZERO_G_MAX_CENTER_Y := 2.0      # the capsule centre cannot rise above this (the ceiling is 3 m)
+const ZERO_G_HOVER_Y := 1.5           # on entering a zero-gravity zone you lift off the floor to about this height
+const FLOAT_POSE_SPEED := 3.0         # how fast the astronaut changes between the walking and the swimming pose
+const SWIM_TILT := -1.35              # radians the body tips forward when swimming (about 77 degrees)
 const ACCELERATION := 38.0         # m/s^2: speeding up to full pace takes about 0.13 s
 const DECELERATION := 30.0         # m/s^2: and a short glide to a stop, instead of an instant halt
 const WAKE_EYES_OPEN_AT := 0.7      # seconds: eyes start to open
@@ -370,12 +375,22 @@ func _physics_process(delta: float) -> void:
 		var lift := 0.0
 		if input_enabled and not waking:
 			lift = Input.get_axis("float_down", "float_up")
+		# Lift off the floor when the zone first catches you, up to a hover height, then stay there.
+		# Pressing Shift takes over (sinking), so the lift never fights the player.
+		if lift < 0.0:
+			_hover_done = true
+		elif not _hover_done:
+			if position.y < ZERO_G_HOVER_Y - 0.02:
+				lift = maxf(lift, 1.0)
+			else:
+				_hover_done = true
 		var fly := Vector3(wish.x, 0.0, wish.z) * move_speed * ZERO_G_SPEED_FACTOR
 		var fly_target := fly + Vector3.UP * lift * move_speed * ZERO_G_SPEED_FACTOR * ZERO_G_VERTICAL_FACTOR
 		velocity = velocity.move_toward(fly_target, (ACCELERATION if (direction.length() > 0.01 or absf(lift) > 0.01) else DECELERATION) * ZERO_G_RATE_FACTOR * delta)
 		if position.y > ZERO_G_MAX_CENTER_Y and velocity.y > 0.0:
 			velocity.y = 0.0
 	else:
+		_hover_done = false
 		# Ease towards the wanted velocity so starting and stopping feel smooth, not abrupt.
 		var wanted := Vector2(wish.x, wish.z) * move_speed
 		var horizontal := Vector2(velocity.x, velocity.z)
@@ -412,10 +427,23 @@ func _update_bob(delta: float, horizontal_speed: float) -> void:
 	if waking:
 		return   # the wake-up sequence places the camera
 	var swing := sin(_bob_phase * TAU) * _bob_amount
+	# While weightless the astronaut swims: the body lies flat, head forward, the legs kick and
+	# the arms take turns reaching forward. It blends back to the walking pose when gravity returns.
+	_float_pose = move_toward(_float_pose, 1.0 if zero_g else 0.0, FLOAT_POSE_SPEED * delta)
+	var sway_time := Time.get_ticks_msec() * 0.001
+	var effort := 0.4 + 0.6 * clampf(velocity.length() / 2.0, 0.0, 1.0)   # strokes grow with speed
 	for i in _legs.size():
-		_legs[i].rotation.x = swing * LEG_SWING * (1.0 if i == 0 else -1.0)
+		var leg_walk := swing * LEG_SWING * (1.0 if i == 0 else -1.0)
+		var leg_swim := 0.12 + 0.3 * effort * sin(sway_time * 7.0 + float(i) * PI)
+		_legs[i].rotation.x = lerpf(leg_walk, leg_swim, _float_pose)
 	for i in _arms.size():
-		_arms[i].rotation.x = swing * LEG_SWING * (-1.0 if i == 0 else 1.0)   # arms swing against the legs
+		var arm_walk := swing * LEG_SWING * (-1.0 if i == 0 else 1.0)   # arms swing against the legs
+		var arm_swim := -1.2 + 1.2 * effort * sin(sway_time * 3.2 + float(i) * PI)
+		_arms[i].rotation.x = lerpf(arm_walk, arm_swim, _float_pose)
+	# Tip the whole body forward about its middle (the origin is at the feet, so move it to compensate).
+	var tilt := SWIM_TILT * _float_pose
+	_avatar.rotation.x = tilt
+	_avatar.position = -(Basis(Vector3.RIGHT, tilt) * Vector3(0.0, Rules.PLAYER_HEIGHT * 0.5, 0.0))
 	var eye := Vector3(0.0, _camera_base_y, 0.0)
 	if front_view:
 		# In front of the character, turned round to look back at the face.

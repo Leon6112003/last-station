@@ -225,7 +225,7 @@ func _gravity_floats_then_switch_restores() -> void:
 	await _hold("move_forward", 45)
 	_check(player.global_position.x > gravity_x - 3.0, "the zone is not a wall: the player walks into it (x=%.2f)" % player.global_position.x)
 	_check(player.zero_g, "inside an active zone the player is weightless")
-	_check(player.global_position.y < 1.1, "it does not lift the player by itself: they hover where they were (y=%.2f)" % player.global_position.y)
+	_check(player.global_position.y > 1.1 and player.global_position.y <= PlayerController.ZERO_G_HOVER_Y + 0.1, "the zone lifts the player off the floor to a hover height, not up to the ceiling (y=%.2f)" % player.global_position.y)
 	await _hold("float_up", 40)   # Space floats up
 	_check(player.global_position.y > 1.1, "the float-up key carries the floating player upward (y=%.2f)" % player.global_position.y)
 	_check(player.global_position.y <= PlayerController.ZERO_G_MAX_CENTER_Y + 0.05, "but not above the ceiling limit (y=%.2f)" % player.global_position.y)
