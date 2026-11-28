@@ -7,7 +7,7 @@ Nothing here is claimed unless it was actually run.
 
 ## 1. Automated tests (headless)
 
-Run with `./tests/run_all.sh` (needs `godot` on PATH). All 34 files ended with `ALL PASS`: **1334 checks, 0 failures**. Headless runs that actually play a sound can print an `ObjectDB instances were leaked at exit` warning from Godot's audio server after the test has passed; the tests that count nodes (`test_menu_flow`) show no node leak. The game itself exits cleanly in a plain launch-and-quit run.
+Run with `./tests/run_all.sh` (needs `godot` on PATH). All 34 files ended with `ALL PASS`: **1335 checks, 0 failures**. Headless runs that actually play a sound can print an `ObjectDB instances were leaked at exit` warning from Godot's audio server after the test has passed; the tests that count nodes (`test_menu_flow`) show no node leak. The game itself exits cleanly in a plain launch-and-quit run.
 
 | File | Checks | What it covers |
 |---|---:|---|

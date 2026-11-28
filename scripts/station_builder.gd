@@ -447,7 +447,7 @@ static func _add_south_wall(parent: Node3D, wall_material: Material, frame_mater
 	var t := Rules.WALL_THICKNESS
 	var cursor := X_WEST - t * 0.5
 	var glass := StandardMaterial3D.new()
-	glass.albedo_color = Color(0.45, 0.75, 1.0, 0.1)
+	glass.albedo_color = Color(0.6, 0.8, 1.0, 0.04)   # nearly clear, so space looks black through it
 	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	glass.roughness = 0.1
 	var trim := _glow_material(Rules.COLOR_CYAN, 0.9)

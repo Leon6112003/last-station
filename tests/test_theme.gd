@@ -54,6 +54,8 @@ func _initialize() -> void:
 	main._next_shift()
 	await process_frame
 	_check(main._theme["name"] == ShiftTheme.for_shift(2)["name"], "the next shift switches to its own theme")
+	var environment: Environment = main._environment
+	_check(environment.background_color == Color.BLACK and is_zero_approx(environment.fog_sky_affect), "space outside the windows is black in every theme (the haze does not tint it)")
 	main.queue_free()
 	await process_frame
 

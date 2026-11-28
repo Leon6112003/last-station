@@ -733,7 +733,8 @@ func _rebuild_world() -> void:
 	var environment := Environment.new()
 	environment.background_mode = Environment.BG_COLOR
 	_theme = ShiftTheme.for_shift(gm.run_number)
-	environment.background_color = _theme["background"]
+	# Space outside the windows is black (the station's colour theme only tints the inside).
+	environment.background_color = Color.BLACK
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_color = _theme["ambient"]
 	environment.ambient_light_energy = AMBIENT_ENERGY
@@ -741,6 +742,7 @@ func _rebuild_world() -> void:
 	environment.fog_enabled = true
 	environment.fog_light_color = _theme["fog"]
 	environment.fog_density = FOG_DENSITY
+	environment.fog_sky_affect = 0.0   # the haze stays inside: it does not tint the black of space
 	# A soft bloom on the emissive lights and a filmic tone curve smooth the harsh edges.
 	environment.glow_enabled = true
 	environment.glow_intensity = GLOW_INTENSITY
