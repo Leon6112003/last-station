@@ -35,6 +35,32 @@ func _initialize() -> void:
 	var panel: OraclePanel = main._oracle_panel
 	_check(panel != null, "pressing H opens ORACLE")
 	_check(paused and not main._input_free, "ORACLE pauses the game and takes player input")
+
+	# Quiet while asking: the music drops, the station's noises stop, and speaking silences everything.
+	var sound: SoundBank = main.sound
+	_check(sound.quiet_level == SoundBank.QUIET_DUCKED and sound.music_db() < SoundBank.MUSIC_DB + SoundBank.volume_offset_db(sound.music_volume) - 10.0,
+		"with ORACLE open the music drops to a quiet background")
+	var noises := [0]
+	var count_noise := func(sound_name: String) -> void:
+		if sound_name in ["creak", "thud", "alarm", "spark", "heartbeat", "tick", "tock", "fan_down", "fan_up", "vent"]:
+			noises[0] += 1
+	sound.played.connect(count_noise)
+	main._creak_timer = 0.0
+	for i in 30:
+		await process_frame
+	_check(noises[0] == 0, "the station's creaks, alarm, heartbeat and ticking stop while ORACLE is open")
+	panel.voice.state = "listening"
+	await process_frame
+	_check(sound.quiet_level == SoundBank.QUIET_SILENT and not sound.is_music_playing(), "while the player speaks to ORACLE all game sound stops (the mic hears only them)")
+	var pool_busy := false
+	sound.play("chime")
+	for player in sound._pool:
+		pool_busy = pool_busy or player.playing
+	_check(not pool_busy, "and no sound effect plays then")
+	panel.voice.state = "idle"
+	await process_frame
+	_check(sound.quiet_level == SoundBank.QUIET_DUCKED, "after speaking the quiet background music returns")
+	sound.played.disconnect(count_noise)
 	var reserve_before := gm.reserve
 	for i in 10:
 		await process_frame
@@ -94,6 +120,7 @@ func _initialize() -> void:
 	await process_frame
 	_check(main._oracle_panel == null and not paused and main._input_free, "Esc closes ORACLE and resumes the game")
 	_check(not main._paused, "closing ORACLE does not leave the pause menu open")
+	_check(sound.quiet_level == SoundBank.QUIET_NORMAL, "closing ORACLE brings the game's sound back")
 
 	# Reopen, then close with the button's signal.
 	main._open_oracle()

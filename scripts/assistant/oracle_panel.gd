@@ -20,6 +20,8 @@ var _status: Label
 var _input: LineEdit
 var _send: Button
 var _hint_button: Button
+var _speak: Button
+var voice: VoiceInput
 
 
 static func create(oracle: OracleController) -> OraclePanel:
@@ -96,6 +98,23 @@ func _build() -> void:
 	_input.gui_input.connect(_on_input_gui_input)
 	row.add_child(_input)
 
+	# Voice questions (optional, offline): hold the button, speak, let go.
+	voice = VoiceInput.new()
+	add_child(voice)
+	voice.heard.connect(_on_voice_heard)
+	voice.failed.connect(func(message: String) -> void: _status.text = message)
+	voice.state_changed.connect(_on_voice_state)
+	_speak = Button.new()
+	_speak.text = "Hold to speak"
+	_speak.add_theme_font_size_override("font_size", 20)
+	_speak.custom_minimum_size = Vector2(170, 48)
+	_speak.button_down.connect(func() -> void: voice.start())
+	_speak.button_up.connect(func() -> void: voice.stop())
+	if not VoiceInput.available():
+		_speak.disabled = true
+		_speak.tooltip_text = VoiceInput.setup_problem()
+	row.add_child(_speak)
+
 	_send = Button.new()
 	_send.text = "Send"
 	_send.add_theme_font_size_override("font_size", 22)
@@ -118,9 +137,33 @@ func _build() -> void:
 	column.add_child(close)
 
 
-## Closing ORACLE stops it mid-sentence.
+## Closing ORACLE stops it mid-sentence (and stops listening, sending nothing).
 func _exit_tree() -> void:
 	OracleVoice.stop()
+	if voice != null:
+		voice.cancel()
+
+
+## What the player said becomes a question, exactly as if it had been typed (same checks and cost).
+func _on_voice_heard(text: String) -> void:
+	_status.text = ""
+	_input.text = text
+	submit_text(text)
+
+
+func _on_voice_state(voice_state: String) -> void:
+	match voice_state:
+		"listening":
+			OracleVoice.stop()   # stop talking while the player speaks
+			_status.text = "Listening... let go of the button when you have asked."
+			_speak.text = "Listening..."
+		"working":
+			_status.text = "Working out what you said..."
+			_speak.text = "Hold to speak"
+			_speak.disabled = true
+		_:
+			_speak.text = "Hold to speak"
+			_speak.disabled = not VoiceInput.available()
 
 
 func _ready() -> void:

@@ -238,6 +238,12 @@ func _update_mood(delta: float) -> void:
 	# The theme song plays over the opening intro and the menu, and carries on into the
 	# shift without restarting. It is silent while paused and on the win and lose screens.
 	sound.set_music_active(gm.state == GameManager.State.MENU or (running and not _station.is_empty()))
+	# Talking to ORACLE: the music drops to a quiet background while its window is open, and all
+	# game sound stops while the player holds Hold to speak (or Whisper is working on it).
+	sound.set_quiet(_oracle_quiet_level())
+	# A window that stops the game (ORACLE, a puzzle panel, the manuals) also stops the station's
+	# own noises and the low-reserve ticking: the reserve is not running then.
+	running = running and not get_tree().paused
 	sound.set_music_danger(_danger_level(delta))
 	if _environment == null or _station.is_empty():
 		return
@@ -661,6 +667,9 @@ func _start_new_game() -> void:
 	gm.start_shift(_new_seed(), dev_start_shift)
 	_rebuild_world()
 	if not save.intro_seen:
+		# The first-launch card comes first: the game (and so the wake-up in bed) waits behind it,
+		# instead of playing out unseen.
+		get_tree().paused = true
 		_show_how_to_play(true)
 
 
@@ -1013,9 +1022,13 @@ func _show_how_to_play(first_time: bool) -> void:
 	var label := "Start" if first_time else "Back"
 	_show_modal("HOW TO PLAY", Rules.COLOR_CYAN, HOW_TO_PLAY_TEXT, [
 		{"label": label, "action": func() -> void:
+			_close_modal()
 			if first_time:
 				save.mark_intro_seen()
-			_close_modal()},
+				# The game was held behind the card; start it now, wake-up and all.
+				get_tree().paused = _paused
+				if _player != null and _player.waking:
+					_show_notice("YOU WAKE UP. SOMETHING IS WRONG WITH THE STATION.", 4.0)},
 	], true)
 
 
@@ -1252,6 +1265,15 @@ func _open_oracle() -> void:
 	oracle.warm_up()
 	_oracle_panel.focus_input.call_deferred()
 	_refresh_input_state()
+
+
+## How quiet the game should be for ORACLE (see SoundBank.set_quiet).
+func _oracle_quiet_level() -> int:
+	if _oracle_panel == null or not is_instance_valid(_oracle_panel):
+		return SoundBank.QUIET_NORMAL
+	if _oracle_panel.voice != null and _oracle_panel.voice.state != "idle":
+		return SoundBank.QUIET_SILENT
+	return SoundBank.QUIET_DUCKED
 
 
 ## How loud ORACLE speaks (0 to 100): off when the setting is off or sound is muted, otherwise the

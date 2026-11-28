@@ -32,6 +32,8 @@ godot --headless --path . -s res://tests/test_puzzles.gd
 
 See `docs/OFFLINE_AI_SETUP.md`. The game works fully without it.
 
+Voice questions (optional): put `whisper-cli.exe` and a model such as `ggml-tiny.en.bin` in a `whisper` folder next to `LastStation.exe` (see `docs/OFFLINE_AI_SETUP.md`). Windows will ask for microphone permission the first time. Not yet tried on Windows.
+
 ORACLE reads its answers aloud with Windows' built-in voices (Settings → Time & language → Speech lists them). If no English voice is installed it stays silent and says so in the game's Settings window. Not yet tried on Windows.
 
 ## D. Troubleshooting

@@ -29,7 +29,8 @@ var wake_blink: float = 0.0            # 0 = eyes open, 1 = eyes shut (main.gd d
 var wake_bed_position: Vector3 = Vector3.INF   # where the eyes are while lying (world position)
 var _wake_time: float = 0.0
 var _wake_short: bool = false
-var _lying_local: Vector3 = Vector3.ZERO   # where the eyes are while lying, relative to the body (facing north)
+var _warm_up_views: Array[Vector2] = []   # (pitch, yaw) looks still to take before waking (see play_wake_up)
+var _lying_local: Vector3 = Vector3.ZERO   # where the eyes are while lying, as a room-space offset from the body
 var _camera_base_y: float = 0.0
 var third_person: bool = false
 var zero_g: bool = false      # set by a failed gravity zone while the player is inside it
@@ -79,9 +80,15 @@ const WAKE_BLINK_AT := 2.4          # a second, quick blink
 const WAKE_SIT_START := 3.0
 const WAKE_STAND_START := 4.6
 const WAKE_TOTAL := 6.2
+const WAKE_SIT_SHIFT := 0.4       # metres the eyes move toward the bunk's open side when sitting up
+const WAKE_SIT_DROP := 0.45       # sitting, the eyes are this far below standing eye height (under the upper bunk)
+const WARM_UP_YAWS := 8                     # look-around directions while the eyes are shut...
+const WARM_UP_PITCHES: Array[float] = [0.0, 0.7]   # ...each level and tilted up (radians)
+const WAKE_LEVEL_EARLY := 0.4       # the view is level this long before the turn ends
+const WAKE_STEP_OUT_SECONDS := 0.7   # standing up: moving out from under the upper bunk takes this long...
+const WAKE_RISE_DELAY := 0.45        # ...and the rise to full height starts this long after it begins
 const WAKE_SKIP_AFTER := 2.0        # a key press skips the sequence after this many seconds
 const WAKE_LYING_PITCH_DEGREES := 65.0
-const WAKE_SITTING_PITCH_DEGREES := 15.0
 
 
 func _ready() -> void:
@@ -293,6 +300,15 @@ func play_wake_up(full: bool = true) -> void:
 	velocity = Vector3.ZERO
 	_set_target(null)
 	_avatar.visible = false
+	# While the eyes are still shut (a black screen), look all round the room for a few frames, so
+	# the graphics driver prepares every material's shader before the player can see anything.
+	# Otherwise each new thing that came into view during the head turn stalled the game for up to
+	# a third of a second the first time.
+	_warm_up_views.clear()
+	if full:
+		for pitch in WARM_UP_PITCHES:
+			for i in WARM_UP_YAWS:
+				_warm_up_views.append(Vector2(pitch, TAU * float(i) / WARM_UP_YAWS))
 	_apply_wake()
 
 
@@ -324,20 +340,33 @@ func _advance_wake(delta: float) -> void:
 ## Places the camera, pitch, yaw and eyelids for the current moment of the sequence.
 func _apply_wake() -> void:
 	var t := _wake_time
+	# The eye's path is planned in room space (offsets from the body, not turned with it): from the
+	# pillow, to sitting on the edge of the bunk (still under the upper bunk), to standing beside it.
+	# Planning it in the body's own turning frame swung the eye through the bunk's posts and the
+	# upper bunk while the body turned, which showed as big slabs flashing across the screen.
 	var standing := Vector3(0.0, _camera_base_y, 0.0)
 	var lying := _lying_local
-	var sitting := standing + Vector3(-0.5, -0.5, -0.15)
+	var sitting := Vector3(lying.x + WAKE_SIT_SHIFT, _camera_base_y - WAKE_SIT_DROP, lying.z)
 	var sit := smoothstep(WAKE_SIT_START, WAKE_STAND_START, t)
-	var stand := smoothstep(WAKE_STAND_START, WAKE_TOTAL, t)
-	var place := lying.lerp(sitting, sit).lerp(standing, stand)
+	# Standing up: first shuffle out from under the upper bunk, then rise (rising at once would put
+	# the head through the upper bunk).
+	var step_out := smoothstep(WAKE_STAND_START, WAKE_STAND_START + WAKE_STEP_OUT_SECONDS, t)
+	var rise := smoothstep(WAKE_STAND_START + WAKE_RISE_DELAY, WAKE_TOTAL, t)
+	var place := lying.lerp(sitting, sit)
+	var out := place.lerp(standing, step_out)
+	place = Vector3(out.x, lerpf(place.y, standing.y, rise), out.z)
 	# Gentle breathing while lying still.
 	place.y += sin(t * 2.2) * 0.012 * (1.0 - sit)
-	_camera.position = place
-	_pitch = lerpf(lerpf(deg_to_rad(WAKE_LYING_PITCH_DEGREES), deg_to_rad(WAKE_SITTING_PITCH_DEGREES), sit), 0.0, stand)
+	# The head turns and levels in one smooth movement from the moment you sit up until you stand:
+	# head north in bed, past east while sitting, to south toward the door. (Two separate eases, one
+	# for sitting and one for standing, made the turn stop dead halfway and start again.)
+	var turn := smoothstep(WAKE_SIT_START, WAKE_TOTAL, t)
+	var level := smoothstep(WAKE_SIT_START, WAKE_TOTAL - WAKE_LEVEL_EARLY, t)
+	_pitch = lerpf(deg_to_rad(WAKE_LYING_PITCH_DEGREES), 0.0, level)
 	_camera.rotation.x = _pitch
 	_camera.rotation.y = 0.0
-	# Facing: head north in bed, turning east as they sit up, then south toward the door.
-	rotation.y = lerpf(lerpf(0.0, -PI * 0.5, sit), -PI, stand)
+	rotation.y = lerpf(0.0, -PI, turn)
+	_camera.position = Basis(Vector3.UP, rotation.y).inverse() * place   # room offset -> the body's own frame
 	if _wake_short:
 		wake_blink = clampf(1.0 - (t - WAKE_SIT_START) / 0.5, 0.0, 1.0)
 	elif t < WAKE_EYES_OPEN_AT:
@@ -378,9 +407,25 @@ func _unhandled_input(event: InputEvent) -> void:
 		_target.interact(self)
 
 
+## The wake-up moves the view every drawn frame. (It used to move only on physics steps, a fixed
+## 60 a second: whenever the frame rate drifted from that, some frames got no movement and others a
+## double step, so the head turn stuttered.)
+func _process(delta: float) -> void:
+	if not waking:
+		return
+	if not _warm_up_views.is_empty():
+		# One look-around view per frame, from standing eye height, while the screen is still black.
+		var view: Vector2 = _warm_up_views.pop_front()
+		wake_blink = 1.0
+		_camera.position = Vector3(0.0, _camera_base_y, 0.0)
+		_camera.rotation = Vector3(view.x, view.y, 0.0)
+		if _warm_up_views.is_empty():
+			_apply_wake()   # back to lying in the bunk
+		return
+	_advance_wake(delta)
+
+
 func _physics_process(delta: float) -> void:
-	if waking:
-		_advance_wake(delta)
 	var direction := Vector2.ZERO
 	if input_enabled and not waking:
 		direction = Input.get_vector("move_left", "move_right", "move_forward", "move_backward")

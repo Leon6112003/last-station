@@ -22,6 +22,24 @@ LAST STATION works fully without this. By default ORACLE runs in **Basic Manual 
 3. Keep Ollama running (it starts a local server automatically; on Windows it lives in the system tray).
 4. Start the game and press **H**. The first answer can take longer while the model loads; after that it is faster. The header changes from "ORACLE — Basic Manual Mode" to **"ORACLE — Local AI"** when the model answered.
 
+## Voice questions (optional)
+
+ORACLE can also take spoken questions: in the ORACLE window (H), **hold "Hold to speak"**, ask your question, and let go. The game records the microphone only while the button is held, turns the recording into text **on this computer** with [whisper.cpp](https://github.com/ggml-org/whisper.cpp), and then treats the text exactly like a typed question (same 300-character cap, same checks, same reserve cost). Nothing is uploaded, and the temporary recording is deleted. Without the setup below the button is greyed out and typing works as usual.
+
+1. Install the engine.
+   - macOS: `brew install whisper-cpp` (gives `whisper-cli`).
+   - Windows: download a whisper.cpp release from its GitHub page and put `whisper-cli.exe` (with its DLLs) in a folder named `whisper` next to `LastStation.exe`.
+2. Download an English model into that `whisper` folder (when running from source: a `whisper` folder in the project; git ignores it):
+   ```
+   curl -fL -o whisper/ggml-tiny.en.bin https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-tiny.en.bin
+   ```
+   `ggml-tiny.en.bin` (about 75 MB) is quick. `ggml-base.en.bin` (about 150 MB) hears numbers better and is used automatically if present.
+3. The first time you hold the button, the computer asks for permission to use the microphone. Allow it.
+
+The very first transcription after installing can take several seconds while whisper.cpp prepares the graphics card; after that a short question takes well under a second on an Apple-silicon Mac.
+
+Spoken questions go through the same trust boundary as typed ones: the words can only be shown and answered, never acted on.
+
 ## Settings (for developers)
 
 All in `scripts/assistant/ollama_client.gd`:

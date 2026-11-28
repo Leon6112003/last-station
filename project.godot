@@ -15,6 +15,7 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 [audio]
 
 general/text_to_speech=true
+driver/enable_input=true
 
 [application]
 

@@ -107,6 +107,20 @@ func _test_oracle() -> void:
 	question = "protocol b cooling 440k"
 	exact = OracleLogic.compose_exact(question, KnowledgeRetriever.retrieve(question, records))
 	_check(String(exact["answer"]).contains("4 L/s") and String(exact["answer"]).contains("440"), "a temperature typed with a K (440k, B = 4 L/s) is calculated, not replaced by the manual example")
+	# A number the display never shows (a typo like 468) is called out, and the nearest reading is worked out.
+	question = "protocol a cooling 468k"
+	exact = OracleLogic.compose_exact(question, KnowledgeRetriever.retrieve(question, records))
+	var typo_answer := String(exact["answer"])
+	_check(typo_answer.begins_with("468 K is not a reading") and typo_answer.contains("480 K") and typo_answer.contains("(480 - 400) / 20 = 4 L/s") and not typo_answer.contains("Protocol B"),
+		"a temperature the display never shows (468) is called out, and the nearest reading (480 K, A = 4 L/s) is worked out")
+	_check(OracleLogic.nearest_cooling_reading(468) == 480 and OracleLogic.nearest_cooling_reading(455) == 440 and OracleLogic.nearest_cooling_reading(700) == 640, "the nearest display reading is found for a mistyped temperature")
+	var every_reading_works := true
+	for reading in Rules.COOLING_TEMPS:
+		for p in Rules.PROTOCOLS:
+			var asked := "core temp %d protocol %s normal" % [reading, p]
+			var reply := String(OracleLogic.compose_exact(asked, KnowledgeRetriever.retrieve(asked, records))["answer"])
+			every_reading_works = every_reading_works and reply.contains("= %d L/s" % ((reading - Rules.COOLING_BASE_K) / Rules.COOLING_DIVISOR[p]))
+	_check(every_reading_works, "every temperature the display can show is worked out for both protocols")
 	question = "cooling protocol b surge"
 	exact = OracleLogic.compose_exact(question, KnowledgeRetriever.retrieve(question, records))
 	_check(String(exact["answer"]).contains("/ 10") and String(exact["answer"]).contains("SURGE") and not String(exact["answer"]).contains("560"), "with no temperature given, ORACLE explains the formula instead of quoting the 560 K example")

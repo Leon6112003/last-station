@@ -44,3 +44,8 @@ Add a row here for any new image.
 The original `astronaut.blend` was converted to `.glb` with Blender 5.3.0 (`tools/blend_to_glb.py`), which only
 adds a material for the model's own texture. The game poses it from code (`scripts/character_rig.gd`) and
 draws its own astronaut from simple shapes when the file is missing.
+
+## Optional voice questions (not included)
+
+Voice questions use [whisper.cpp](https://github.com/ggml-org/whisper.cpp) (MIT licence) and an OpenAI Whisper model converted for it (the Whisper models are MIT licensed). Neither is shipped with the game: the player installs them (see `docs/OFFLINE_AI_SETUP.md`), and the game runs them as a separate program. If you ever bundle them in a build, include their MIT licence texts.
+

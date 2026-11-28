@@ -26,6 +26,10 @@ const TENSE_MUSIC_DB := -4.0         # the tense layer at full danger (louder th
 const TENSE_SILENT_DB := -40.0       # ... and with no danger
 const DANGER_BLEND_SPEED := 1.5      # danger moves this much per second, so the music swells instead of jumping
 const MUSIC_FADE_SECONDS := 2.0
+const QUIET_NORMAL := 0              # everything plays
+const QUIET_DUCKED := 1              # ORACLE is open: the music drops to a quiet background
+const QUIET_SILENT := 2              # the player is speaking to ORACLE: all game sound stops
+const DUCK_DB := -18.0               # how far the music drops while ducked
 
 signal played(sound_name: String)   ## a sound was asked for (also when muted, so the game can caption it)
 
@@ -33,6 +37,7 @@ var muted: bool = false
 var music_volume: float = 1.0        # 0 to 1, from Settings
 var sfx_volume: float = 1.0          # 0 to 1, from Settings
 var music_enabled: bool = true       # the player's music switch (B)
+var quiet_level: int = QUIET_NORMAL  # see set_quiet
 ## Set before adding to the tree. Off in headless runs so tests do not render the song.
 var load_music: bool = false
 
@@ -77,7 +82,7 @@ func play(sound_name: String) -> void:
 	if not _streams.has(sound_name) or _pool.is_empty():
 		return
 	played.emit(sound_name)
-	if muted or sfx_volume <= 0.001:
+	if muted or sfx_volume <= 0.001 or quiet_level == QUIET_SILENT:
 		return
 	var player := _pool[_next]
 	_next = (_next + 1) % _pool.size()
@@ -93,7 +98,24 @@ static func volume_offset_db(volume: float) -> float:
 
 ## The calm music layer's normal volume, with the player's music volume applied.
 func music_db() -> float:
-	return MUSIC_DB + volume_offset_db(music_volume)
+	return MUSIC_DB + volume_offset_db(music_volume) + _duck_db()
+
+
+## Quiets the game while the player talks to ORACLE: QUIET_DUCKED lowers the music (ORACLE open),
+## QUIET_SILENT stops all game sound (holding Hold to speak, so the microphone hears only the
+## player), QUIET_NORMAL brings it back.
+func set_quiet(level: int) -> void:
+	if level == quiet_level:
+		return
+	quiet_level = level
+	if quiet_level == QUIET_SILENT:
+		for player in _pool:
+			player.stop()
+	_apply_music_state()
+
+
+func _duck_db() -> float:
+	return DUCK_DB if quiet_level == QUIET_DUCKED else 0.0
 
 
 func set_muted(value: bool) -> void:
@@ -146,7 +168,7 @@ func _process(delta: float) -> void:
 			_music.volume_db = music_db()   # follows the music volume slider while you move it
 		# The tense layer follows the danger, and the same fade-in offset as the calm layer.
 		var fade_offset := _music.volume_db - music_db()
-		var offset := volume_offset_db(music_volume)
+		var offset := volume_offset_db(music_volume) + _duck_db()
 		_music_tense.volume_db = lerpf(TENSE_SILENT_DB, TENSE_MUSIC_DB, pow(_danger_shown, 0.5)) + offset + minf(fade_offset, 0.0)
 
 
@@ -157,7 +179,7 @@ func is_music_playing() -> bool:
 func _apply_music_state() -> void:
 	if _music == null:
 		return
-	var should_play := _music_active and music_enabled and not muted
+	var should_play := _music_active and music_enabled and not muted and quiet_level != QUIET_SILENT
 	if should_play:
 		if not _music.playing or _music.stream_paused:
 			# Start or resume with a fade-in rather than at full volume.

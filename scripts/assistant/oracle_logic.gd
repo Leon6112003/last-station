@@ -293,7 +293,9 @@ static func _cooling_rule_text(question: String) -> String:
 
 ## Cooling: if the question gives the core temperature (a number from the room's display,
 ## for example "core temp 560, protocol B, surge") the coolant flow is calculated with the
-## same rule as the game. Without a temperature the manual sentences are shown.
+## same rule as the game. Without a temperature the rule is explained. A number the display never
+## shows (a typo or misread, like 468) is called out plainly, and the sum is done for the nearest
+## real reading, instead of silently falling back to the general rule.
 static func _cooling_answer(question: String, entry: Dictionary) -> String:
 	var temp_regex := RegEx.new()
 	temp_regex.compile("(?<![0-9])([3-9][0-9]{2})(?![0-9])")  # also matches "440k" and "440 K"
@@ -301,8 +303,28 @@ static func _cooling_answer(question: String, entry: Dictionary) -> String:
 	if found == null:
 		return _cooling_rule_text(question)
 	var temp := int(found.get_string(1))
-	if temp <= Rules.COOLING_BASE_K or (temp - Rules.COOLING_BASE_K) % 10 != 0:
-		return _cooling_rule_text(question)
+	if not Rules.COOLING_TEMPS.has(temp):
+		var nearest := nearest_cooling_reading(temp)
+		var readings: Array[String] = []
+		for reading in Rules.COOLING_TEMPS:
+			readings.append(str(reading))
+		return "%d K is not a reading the Cooling display shows: the core temperature is always one of %s K, so please check the display again. If it reads %d K: %s" % [
+			temp, ", ".join(readings), nearest, _cooling_calculation(nearest, question)]
+	return _cooling_calculation(temp, question)
+
+
+## The Cooling display reading closest to `temp` (the lower one on a tie).
+static func nearest_cooling_reading(temp: int) -> int:
+	var best: int = Rules.COOLING_TEMPS[0]
+	for reading in Rules.COOLING_TEMPS:
+		if absi(reading - temp) < absi(best - temp):
+			best = reading
+	return best
+
+
+## The coolant flow worked out for a core temperature, for the protocol named in the question
+## (or both), with the SURGE bonus if the question says SURGE (or both outcomes if it names no state).
+static func _cooling_calculation(temp: int, question: String) -> String:
 	var surge := false
 	var named_state := false
 	for token in KnowledgeRetriever.tokenize(question):
@@ -316,9 +338,6 @@ static func _cooling_answer(question: String, entry: Dictionary) -> String:
 	var parts: Array[String] = []
 	for p in protocols:
 		var divisor: int = Rules.COOLING_DIVISOR[p]
-		if (temp - Rules.COOLING_BASE_K) % divisor != 0:
-			parts.append("Protocol %s: %d K does not divide evenly by %d, so check the temperature you read." % [p, temp, divisor])
-			continue
 		var base_flow: int = (temp - Rules.COOLING_BASE_K) / divisor
 		var text := "Protocol %s: (%d - %d) / %d = %d L/s" % [p, temp, Rules.COOLING_BASE_K, divisor, base_flow]
 		if surge:

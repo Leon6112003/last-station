@@ -126,6 +126,8 @@ West of the crew quarters, on the way to the reboot terminal at the far west end
 
 **Survival atmosphere:** on top of the music the station makes sounds now and then, never as a constant drone: metal groans and distant bangs every 9 to 21 seconds, a harsh two-beep alarm every 14 seconds until the first system is repaired, electric crackle when you are near an active zero-gravity zone, a frightened heartbeat in the last 45 seconds of reserve (on top of the clock tick), breathing inside the helmet (faster as the reserve runs low), ventilation fans that wind down while the station is broken and spin up and whoosh once you repair it, a heavy sliding sound when a door unlocks and a dull clunk if you walk up to a locked one, and a steady hiss while a gas vent is open near you. All are generated in code, quiet, and switched off by **N**. They have no effect on the rules.
 
+**Quiet while you ask ORACLE:** with the ORACLE window open the station's noises and the clock tick stop (the reserve is paused anyway) and the music drops to a quiet background; while you hold **Hold to speak** all game sound stops, so the microphone hears only you. Everything comes back when you close ORACLE. The same pause of the station's noises applies to the puzzle panels and the manuals.
+
 All sound is generated in code when the game starts (no audio files): no background hum or any continuous sound, only short effects: click on a correct breaker, hiss when a console opens, chime when a system is repaired, buzz on a mistake, rising notes on a win, a falling tone on a loss, footsteps, and a soft clock tick-tock once a second when the reserve is under a minute (twice as fast under 20 seconds). **N** mutes everything. Sound is feedback only; no rule depends on it.
 
 Feel: a gentle head bob and footsteps while walking (each footstep sound plays when a foot lands: the head dips and the legs are at their widest), the view rises and fades in from black at the start of every shift or retry, the object you aim at glows and pulses smoothly, and consoles and breakers push in when pressed.
@@ -178,6 +180,7 @@ Press **H** and ask, for example, "How do I fix the power breakers?". It shows t
 - **Rules and numbers are always answered exactly, in code, never by the AI** (header: *Exact answer from the manual*). Tell it what you read, e.g. "B1 is 277 V, B2 is 480 V, B3 is 208 V, B4 is 400 V, protocol B, restore mode, which first?" and it works out the flip order. Comms frequencies are calculated from the beacon count. If you name no protocol it shows both. This design is because the small AI model reversed orders and reused example numbers when tested.
 - **Other questions** (scoring, what to do next, controls, retrying): *Basic Manual Mode* shows the matching manual answer (no setup needed). Say "hello" or "help" for topics, or "I am stuck" for first steps.
 - **Optional:** with a local model through Ollama, those general questions can get a short written answer (header *Local AI*), checked by code guards. See `docs/OFFLINE_AI_SETUP.md`. Everything stays on your computer.
+- **You can speak to ORACLE (optional).** Hold **Hold to speak** in the ORACLE window, ask, and let go: the question is turned into text offline by whisper.cpp and handled exactly like a typed one (same checks and cost). It needs a one-time install of whisper.cpp and a small model; see `docs/OFFLINE_AI_SETUP.md`. Without them the button is greyed out. This goes beyond the original scope, which left voice out.
 - **ORACLE speaks.** Each answer and hint is also read aloud with your computer's own text-to-speech voice (offline, nothing to install on macOS or Windows; Linux needs speech-dispatcher). Only the answer is spoken, not the manual excerpts; units are said in words ("480 volts") and source ids are skipped. It follows the effects volume, stays silent when sound is muted (N), stops when you close ORACLE or ask again, and can be switched off in **Settings → Audio**. It is speech output only: you still type your questions (voice input is out of scope). The spoken text cannot change the game.
 
 ## How it is built
@@ -200,7 +203,7 @@ Everything is created in code from one tiny scene. Retrieval is plain keyword sc
 ```
 ./tests/run_all.sh        # needs `godot` on PATH
 ```
-34 headless test files, 1335 checks, all passing at the time of writing (see `docs/TEST_REPORT.md`). A few tests print an ERROR/WARNING on purpose.
+35 headless test files, 1372 checks, all passing at the time of writing (see `docs/TEST_REPORT.md`). A few tests print an ERROR/WARNING on purpose.
 
 ## Changes since the original spec
 
@@ -237,7 +240,7 @@ Everything is created in code from one tiny scene. Retrieval is plain keyword sc
 godot --path . -s res://tools/screenshot.gd -- /path/to/output/folder            # as it starts
 godot --path . -s res://tools/screenshot.gd -- /path/to/output/folder repaired   # all systems repaired
 ```
-Others in `tools/` (all need a real window): `settings_shot.gd` (the Settings window, the gas word, the captions), `panel_shot.gd` (the reboot code panel mid-flash), `perf_probe.gd` (frame time and draw calls), `menu_shot.gd` (the main menu; add `plain` to skip the intro), `avatar_shot.gd` (the astronaut from the front, side and back), `audio_probe.gd` (prints how loud the game is with and without danger), and `export_theme.gd` (saves the theme song as a WAV).
+Others in `tools/` (all need a real window): `settings_shot.gd` (the Settings window, the gas word, the captions), `panel_shot.gd` (the reboot code panel mid-flash), `perf_probe.gd` (frame time and draw calls), `menu_shot.gd` (the main menu; add `plain` to skip the intro), `avatar_shot.gd` (the astronaut from the front, side and back), `float_shot.gd` (the hovering and swimming poses in zero gravity), `wake_shot.gd` (the wake-up in bed as numbered frames; add `third` for the third-person view or `intro` to keep the first-launch card), `audio_probe.gd` (prints how loud the game is with and without danger), and `export_theme.gd` (saves the theme song as a WAV).
 
 ## Known limitations
 
@@ -246,6 +249,7 @@ Others in `tools/` (all need a real window): `settings_shot.gd` (the Settings wi
 - Fog, wall display plates and the Main Menu / Manuals / ORACLE windows have not been checked by a person in a window.
 - Frame rate was not measured. Sound effects are simple generated tones (see below), and how they sound has not been judged by a person yet. One fixed station layout; only the puzzle values change.
 - Saved with Godot 4.7.2; older Godot 4 versions are untested.
+- Voice questions were tested end to end only on the development Mac (with a recorded sample, see `docs/TEST_REPORT.md`); Windows is untested.
 - ORACLE's voice was heard on the development Mac (the macOS voice "Samantha"); Windows and Linux voices are untested.
 
 ## Licenses
