@@ -28,7 +28,7 @@ cd LAST_STATION && godot --path .
 - Everything works offline. ORACLE's local model is optional: see `docs/OFFLINE_AI_SETUP.md`. Windows steps: `docs/WINDOWS_SETUP.md`.
 
 ## TESTED
-- **31 headless test files, 1291 checks, all passing** on the development Mac (Godot 4.7.2). They cover the puzzles and scoring, determinism, the retriever and the ORACLE injection boundary, the real main scene through whole shifts and menu round trips, layout at 1280x720, 1024x576 and 1920x1080, saving, settings and rebinding, and every feature added later.
+- **32 headless test files, 1300 checks, all passing** on the development Mac (Godot 4.7.2). They cover the puzzles and scoring, determinism, the retriever and the ORACLE injection boundary, the real main scene through whole shifts and menu round trips, layout at 1280x720, 1024x576 and 1920x1080, saving, settings and rebinding, and every feature added later.
 - **Rendered screenshots** of the station, menu, Settings, the reboot panel and the new rooms were reviewed (`tools/*.gd`), and several layout problems were found and fixed this way.
 - **Measured in a real window** on an Apple M3 (`tools/perf_probe.gd`): about 8 to 9 ms per frame in five views.
 - **Played by the project owner:** earlier versions throughout the project, and a ten-minute route covering the newest features, reported as fine.

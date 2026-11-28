@@ -119,10 +119,10 @@ static func build(parent: Node3D, puzzles: Dictionary, theme: Dictionary = {}, r
 		theme = ShiftTheme.for_shift(1)
 	var wall_color: Color = theme["wall"]
 	# Plated walls, tread-plate floor and a ribbed ceiling, drawn in code (see ProcTextures).
-	var wall_material := ProcTextures.material(wall_color, ProcTextures.plating(), 0.5)
+	var wall_material := ProcTextures.material(wall_color, TextureKit.texture_or("wall", ProcTextures.plating()), 0.5)
 	var header_material := _solid_material(wall_color.darkened(0.35))
-	var floor_material := ProcTextures.material(theme["floor"], ProcTextures.diamond_plate(), 1.0, 0.7)
-	var ceiling_material := ProcTextures.material(theme["ceiling"], ProcTextures.ribbed(), 0.5)
+	var floor_material := ProcTextures.material(theme["floor"], TextureKit.texture_or("floor", ProcTextures.diamond_plate()), 1.0, 0.7)
+	var ceiling_material := ProcTextures.material(theme["ceiling"], TextureKit.texture_or("ceiling", ProcTextures.ribbed()), 0.5)
 
 	var h := Rules.WALL_HEIGHT
 	var t := Rules.WALL_THICKNESS

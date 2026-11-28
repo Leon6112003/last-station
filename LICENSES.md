@@ -20,3 +20,9 @@ When you distribute an exported build, include Godot's licence text and third-pa
 ## Optional, not bundled
 
 - **Ollama** (https://ollama.com) and the **qwen2.5:1.5b** model are *not* included or redistributed. If you install them, their own licences apply (see https://ollama.com/library/qwen2.5:1.5b ). The game only talks to a local Ollama server if you run one.
+
+
+## Optional textures (`assets/textures/`)
+
+No texture images are included yet. If you add any (`wall`, `floor`, `ceiling`), list each here with its
+name, author, source link and licence (CC0 is the plan). The game draws its own textures when a file is missing.
