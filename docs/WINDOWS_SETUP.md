@@ -32,6 +32,8 @@ godot --headless --path . -s res://tests/test_puzzles.gd
 
 See `docs/OFFLINE_AI_SETUP.md`. The game works fully without it.
 
+ORACLE reads its answers aloud with Windows' built-in voices (Settings → Time & language → Speech lists them). If no English voice is installed it stays silent and says so in the game's Settings window. Not yet tried on Windows.
+
 ## D. Troubleshooting
 
 | Problem | Fix |

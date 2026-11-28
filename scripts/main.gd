@@ -1240,6 +1240,7 @@ func _open_oracle() -> void:
 	if _oracle_panel != null:
 		return
 	_oracle_panel = OraclePanel.create(oracle)
+	_oracle_panel.voice_volume = oracle_voice_volume()
 	_oracle_panel.closed.connect(_close_oracle)
 	_oracle_panel.hint_requested.connect(_on_hint_requested)
 	_oracle_panel.question_sent.connect(_on_oracle_question_sent)
@@ -1249,6 +1250,14 @@ func _open_oracle() -> void:
 	oracle.warm_up()
 	_oracle_panel.focus_input.call_deferred()
 	_refresh_input_state()
+
+
+## How loud ORACLE speaks (0 to 100): off when the setting is off or sound is muted, otherwise the
+## effects volume.
+func oracle_voice_volume() -> int:
+	if not save.oracle_voice or sound.muted:
+		return 0
+	return roundi(clampf(save.sfx_volume, 0.0, 1.0) * 100.0)
 
 
 func _close_oracle() -> void:

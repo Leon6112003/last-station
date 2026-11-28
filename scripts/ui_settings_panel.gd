@@ -51,6 +51,9 @@ func _build() -> void:
 	column.add_child(_section("AUDIO"))
 	column.add_child(_slider_row("music", "Music volume", 0.0, 100.0, 5.0, _save.music_volume * 100.0, _on_music_volume))
 	column.add_child(_slider_row("sfx", "Effects volume", 0.0, 100.0, 5.0, _save.sfx_volume * 100.0, _on_sfx_volume))
+	column.add_child(_check("ORACLE speaks its answers aloud (uses your computer's voice, at the effects volume)", _save.oracle_voice, _on_oracle_voice))
+	if not OracleVoice.available():
+		column.add_child(_label("No text-to-speech voice was found on this computer, so ORACLE stays silent.", 16, Color(1, 1, 1, 0.65)))
 
 	column.add_child(_section("CONTROLS"))
 	column.add_child(_slider_row("sens", "Mouse speed", SaveManager.SENS_MIN * 100.0, SaveManager.SENS_MAX * 100.0, 5.0, _save.mouse_sens * 100.0, _on_sensitivity))
@@ -172,6 +175,14 @@ func _on_cues(on: bool) -> void:
 func _on_adaptive(on: bool) -> void:
 	_save.adaptive = on
 	_save.save_settings()
+	changed.emit()
+
+
+func _on_oracle_voice(on: bool) -> void:
+	_save.oracle_voice = on
+	_save.save_settings()
+	if not on:
+		OracleVoice.stop()
 	changed.emit()
 
 

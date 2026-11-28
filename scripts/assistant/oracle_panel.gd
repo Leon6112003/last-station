@@ -9,6 +9,9 @@ signal hint_requested
 signal question_sent   ## a question was accepted (the game charges its reserve cost)
 
 var controller: OracleController
+## How loud ORACLE reads its answers and hints aloud (0 to 100; 0 = silent). Set by the game from the
+## "ORACLE speaks" setting, the effects volume and mute.
+var voice_volume: int = 0
 
 var _header: Label
 var _scroll: ScrollContainer
@@ -38,6 +41,7 @@ func submit_text(text: String) -> bool:
 	# Add the question first: exact answers arrive instantly, inside ask().
 	_add_line("You: %s" % shown, Color.WHITE, 20)
 	_input.clear()
+	OracleVoice.stop()   # a new question interrupts the last answer
 	question_sent.emit()
 	return controller.ask(text)
 
@@ -114,6 +118,11 @@ func _build() -> void:
 	column.add_child(close)
 
 
+## Closing ORACLE stops it mid-sentence.
+func _exit_tree() -> void:
+	OracleVoice.stop()
+
+
 func _ready() -> void:
 	# On a small window the chat area shrinks so the whole panel stays on screen.
 	var window_height := get_viewport().get_visible_rect().size.y
@@ -128,6 +137,7 @@ func show_hint(result: Dictionary) -> void:
 		prefix = "NO HINT"
 	var label := _add_line("%s: %s" % [prefix, result["text"]], Rules.COLOR_GOLD, 22)
 	_scroll_to_label.call_deferred(label)
+	OracleVoice.speak(String(result["text"]), voice_volume)
 
 
 ## Shows what the question cost, in the chat.
@@ -155,6 +165,7 @@ func _on_busy_changed(is_busy: bool) -> void:
 func _on_answered(result: Dictionary) -> void:
 	_header.text = result["header"]
 	var answer_label := _add_line("ORACLE: %s" % result["answer"], Rules.COLOR_CYAN, 22)
+	OracleVoice.speak(String(result["answer"]), voice_volume)   # the answer only, not the excerpts
 	var sources: Array = result["sources"]
 	if not sources.is_empty():
 		_add_line("Full manual entries:", Rules.COLOR_GOLD, 18)

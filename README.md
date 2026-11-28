@@ -178,6 +178,7 @@ Press **H** and ask, for example, "How do I fix the power breakers?". It shows t
 - **Rules and numbers are always answered exactly, in code, never by the AI** (header: *Exact answer from the manual*). Tell it what you read, e.g. "B1 is 277 V, B2 is 480 V, B3 is 208 V, B4 is 400 V, protocol B, restore mode, which first?" and it works out the flip order. Comms frequencies are calculated from the beacon count. If you name no protocol it shows both. This design is because the small AI model reversed orders and reused example numbers when tested.
 - **Other questions** (scoring, what to do next, controls, retrying): *Basic Manual Mode* shows the matching manual answer (no setup needed). Say "hello" or "help" for topics, or "I am stuck" for first steps.
 - **Optional:** with a local model through Ollama, those general questions can get a short written answer (header *Local AI*), checked by code guards. See `docs/OFFLINE_AI_SETUP.md`. Everything stays on your computer.
+- **ORACLE speaks.** Each answer and hint is also read aloud with your computer's own text-to-speech voice (offline, nothing to install on macOS or Windows; Linux needs speech-dispatcher). Only the answer is spoken, not the manual excerpts; units are said in words ("480 volts") and source ids are skipped. It follows the effects volume, stays silent when sound is muted (N), stops when you close ORACLE or ask again, and can be switched off in **Settings → Audio**. It is speech output only: you still type your questions (voice input is out of scope). The spoken text cannot change the game.
 
 ## How it is built
 
@@ -199,7 +200,7 @@ Everything is created in code from one tiny scene. Retrieval is plain keyword sc
 ```
 ./tests/run_all.sh        # needs `godot` on PATH
 ```
-33 headless test files, 1321 checks, all passing at the time of writing (see `docs/TEST_REPORT.md`). A few tests print an ERROR/WARNING on purpose.
+34 headless test files, 1334 checks, all passing at the time of writing (see `docs/TEST_REPORT.md`). A few tests print an ERROR/WARNING on purpose.
 
 ## Changes since the original spec
 
@@ -245,6 +246,7 @@ Others in `tools/` (all need a real window): `settings_shot.gd` (the Settings wi
 - Fog, wall display plates and the Main Menu / Manuals / ORACLE windows have not been checked by a person in a window.
 - Frame rate was not measured. Sound effects are simple generated tones (see below), and how they sound has not been judged by a person yet. One fixed station layout; only the puzzle values change.
 - Saved with Godot 4.7.2; older Godot 4 versions are untested.
+- ORACLE's voice was heard on the development Mac (the macOS voice "Samantha"); Windows and Linux voices are untested.
 
 ## Licenses
 
