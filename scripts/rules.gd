@@ -300,6 +300,7 @@ const PLAYER_GRAVITY := 20.0
 const PLAYER_RADIUS := 0.35
 const PLAYER_HEIGHT := 1.7
 const EYE_HEIGHT := 1.55
+const AVATAR_MODEL_HEIGHT := 1.8   # the optional 3D astronaut model, helmet included (metres)
 const INTERACT_DISTANCE := 2.5
 const MAX_PITCH_DEGREES := 85.0
 

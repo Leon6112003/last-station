@@ -34,3 +34,13 @@ The game draws its own textures when a file is missing, so these images are opti
 
 Poly Haven publishes all of its assets under CC0 (https://polyhaven.com/license).
 Add a row here for any new image.
+
+## Optional character model (`assets/characters/`)
+
+| File | Model | Author | Source | Licence |
+| --- | --- | --- | --- | --- |
+| `astronaut.glb` (and its extracted texture `astronaut_astronaut.png`) | Astronaut (low-poly, rigged) | Teh_Bucket | https://opengameart.org/content/astronaut-1 | CC0 |
+
+The original `astronaut.blend` was converted to `.glb` with Blender 5.3.0 (`tools/blend_to_glb.py`), which only
+adds a material for the model's own texture. The game poses it from code (`scripts/character_rig.gd`) and
+draws its own astronaut from simple shapes when the file is missing.

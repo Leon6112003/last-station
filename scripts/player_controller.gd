@@ -34,11 +34,13 @@ var _camera_base_y: float = 0.0
 var third_person: bool = false
 var zero_g: bool = false      # set by a failed gravity zone while the player is inside it
 var _hover_done: bool = false # the first lift-off in this zone has finished (or was cancelled by Shift)
-var _float_pose: float = 0.0  # 0 = walking pose, 1 = swimming pose (body flat, legs kicking, arms reaching)
+var _float_pose: float = 0.0  # 0 = walking pose, 1 = weightless pose (hovering or swimming)
+var _swim_amount: float = 0.0 # while weightless: 0 = hovering in place, 1 = swimming (moving)
 var front_view: bool = false   # third person only: the camera is in front, looking back at the face
 var _avatar: Node3D
 var _legs: Array[Node3D] = []
 var _arms: Array[Node3D] = []
+var _rig: CharacterRig = null   # the optional 3D astronaut model; null = the shape avatar is used
 
 # Third person: a camera directly behind and a little above the avatar, so the reticle,
 # the body and the walking direction are all on one line.
@@ -58,6 +60,17 @@ const ZERO_G_MAX_CENTER_Y := 2.0      # the capsule centre cannot rise above thi
 const ZERO_G_HOVER_Y := 1.5           # on entering a zero-gravity zone you lift off the floor to about this height
 const FLOAT_POSE_SPEED := 3.0         # how fast the astronaut changes between the walking and the swimming pose
 const SWIM_TILT := -1.35              # radians the body tips forward when swimming (about 77 degrees)
+const HOVER_TILT := -0.3              # and when hovering in place: just a slight lean
+const SWIM_FULL_SPEED := 1.5          # m/s of drift at which the full swimming pose is used
+const SWIM_BLEND_SPEED := 2.0         # how fast the pose changes between hovering and swimming
+const SWIM_STROKE_RATE := 3.0         # radians per second of the arm stroke (about one stroke every 2 s)
+const SWIM_ARM_MIDDLE := 2.6          # radians: the middle of the stroke (lying face down, about PI is right over the head)
+const SWIM_ARM_REACH := 0.6          # radians either side: from right over the head back to under the chest
+const SWIM_ARM_SPREAD := 0.15         # arms a little out from the body while stroking
+const HOVER_ARM_SPREAD := 0.6         # and well out to the sides while hovering
+const HOVER_LEG_SPREAD := 0.14
+const FLOAT_ROLL := 0.06              # radians of slow side-to-side roll while weightless
+const FLOAT_BOB := 0.04               # metres of slow up-and-down drift while weightless
 const ACCELERATION := 38.0         # m/s^2: speeding up to full pace takes about 0.13 s
 const DECELERATION := 30.0         # m/s^2: and a short glide to a stop, instead of an instant halt
 const WAKE_EYES_OPEN_AT := 0.7      # seconds: eyes start to open
@@ -132,6 +145,10 @@ func _build_avatar() -> void:
 	glow.light_energy = 1.1
 	glow.omni_range = 4.0
 	_avatar.add_child(glow)
+	# Use the 3D astronaut model when its file is present; otherwise build the shape avatar below.
+	_rig = CharacterRig.create(_avatar, Rules.AVATAR_MODEL_HEIGHT)
+	if _rig != null:
+		return
 
 	# Body: a round torso on a pelvis, with an orange belt, buckle and pouches.
 	_avatar_shape(SphereMesh.new(), Vector3(0.0, 1.1, 0.0), Vector3(0.54, 0.5, 0.38), suit)
@@ -427,23 +444,41 @@ func _update_bob(delta: float, horizontal_speed: float) -> void:
 	if waking:
 		return   # the wake-up sequence places the camera
 	var swing := sin(_bob_phase * TAU) * _bob_amount
-	# While weightless the astronaut swims: the body lies flat, head forward, the legs kick and
-	# the arms take turns reaching forward. It blends back to the walking pose when gravity returns.
+	# While weightless there are two poses, blended by how fast you drift:
+	# - hovering in place: leaning a little, arms and legs drifting slightly apart, gently bobbing;
+	# - moving: the body lies flat, head first, the arms take turns reaching forward over the head
+	#   (a front crawl) and the legs flutter-kick.
+	# It all blends back to the walking pose when gravity returns.
 	_float_pose = move_toward(_float_pose, 1.0 if zero_g else 0.0, FLOAT_POSE_SPEED * delta)
+	var drift_speed := velocity.length() if zero_g else 0.0
+	_swim_amount = move_toward(_swim_amount, clampf(drift_speed / SWIM_FULL_SPEED, 0.0, 1.0), SWIM_BLEND_SPEED * delta)
 	var sway_time := Time.get_ticks_msec() * 0.001
-	var effort := 0.4 + 0.6 * clampf(velocity.length() / 2.0, 0.0, 1.0)   # strokes grow with speed
-	for i in _legs.size():
+	var leg_angles: Array[float] = []
+	var arm_angles: Array[float] = []
+	for i in 2:
+		var offset := float(i) * PI   # the two limbs take turns
 		var leg_walk := swing * LEG_SWING * (1.0 if i == 0 else -1.0)
-		var leg_swim := 0.12 + 0.3 * effort * sin(sway_time * 7.0 + float(i) * PI)
-		_legs[i].rotation.x = lerpf(leg_walk, leg_swim, _float_pose)
-	for i in _arms.size():
+		var leg_hover := 0.15 + 0.1 * sin(sway_time * 1.1 + float(i) * 2.1)
+		var leg_swim := 0.1 + 0.28 * sin(sway_time * 7.0 + offset)
+		leg_angles.append(lerpf(leg_walk, lerpf(leg_hover, leg_swim, _swim_amount), _float_pose))
 		var arm_walk := swing * LEG_SWING * (-1.0 if i == 0 else 1.0)   # arms swing against the legs
-		var arm_swim := -1.2 + 1.2 * effort * sin(sway_time * 3.2 + float(i) * PI)
-		_arms[i].rotation.x = lerpf(arm_walk, arm_swim, _float_pose)
-	# Tip the whole body forward about its middle (the origin is at the feet, so move it to compensate).
-	var tilt := SWIM_TILT * _float_pose
-	_avatar.rotation.x = tilt
-	_avatar.position = -(Basis(Vector3.RIGHT, tilt) * Vector3(0.0, Rules.PLAYER_HEIGHT * 0.5, 0.0))
+		var arm_hover := 0.3 + 0.15 * sin(sway_time * 1.3 + float(i) * 1.7)
+		var arm_swim := SWIM_ARM_MIDDLE + SWIM_ARM_REACH * sin(sway_time * SWIM_STROKE_RATE + offset)
+		arm_angles.append(lerpf(arm_walk, lerpf(arm_hover, arm_swim, _swim_amount), _float_pose))
+	var arm_spread := lerpf(HOVER_ARM_SPREAD, SWIM_ARM_SPREAD, _swim_amount) * _float_pose
+	var leg_spread := lerpf(HOVER_LEG_SPREAD, 0.0, _swim_amount) * _float_pose
+	if _rig != null:
+		_rig.pose(arm_angles, leg_angles, arm_spread, leg_spread)
+	for i in _legs.size():
+		_legs[i].rotation = Vector3(leg_angles[i], 0.0, (-1.0 if i == 0 else 1.0) * leg_spread)
+	for i in _arms.size():
+		_arms[i].rotation = Vector3(arm_angles[i], 0.0, (-1.0 if i == 0 else 1.0) * arm_spread)
+	# Tip the whole body forward about its middle (the origin is at the feet, so move it to compensate),
+	# a little when hovering and nearly flat when swimming, with a slow weightless bob and roll.
+	var tilt := lerpf(HOVER_TILT, SWIM_TILT, _swim_amount) * _float_pose
+	_avatar.rotation = Vector3(tilt, 0.0, sin(sway_time * 0.7) * FLOAT_ROLL * _float_pose)
+	_avatar.position = -(_avatar.basis * Vector3(0.0, Rules.PLAYER_HEIGHT * 0.5, 0.0))
+	_avatar.position.y += sin(sway_time * 1.2) * FLOAT_BOB * _float_pose
 	var eye := Vector3(0.0, _camera_base_y, 0.0)
 	if front_view:
 		# In front of the character, turned round to look back at the face.
