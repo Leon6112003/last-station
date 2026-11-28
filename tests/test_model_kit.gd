@@ -31,11 +31,11 @@ func _initialize() -> void:
 	root.add_child(station_parent)
 	var station := StationBuilder.build(station_parent, PuzzleGenerator.generate(7, 0))
 	_check(station.has("interactables") and not (station["interactables"] as Array).is_empty(), "the station builds with the props")
-	var barrels := 0
+	var kit_props := 0
 	for node in station_parent.find_children("*", "Node3D", true, false):
-		if node.scene_file_path.ends_with("container-wide.glb") or node.scene_file_path.ends_with("container.glb"):
-			barrels += 1
-	_check(barrels == 16, "each of the four rooms has four barrels (%d)" % barrels)
+		if node.scene_file_path.ends_with("computer-screen.glb") or node.scene_file_path.ends_with("chair-cushion.glb"):
+			kit_props += 1
+	_check(kit_props == 3, "the kit's desk screen and two chairs are placed (crew quarters and Comms) (%d)" % kit_props)
 
 	print("")
 	if _failures == 0:

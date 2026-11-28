@@ -47,6 +47,19 @@ func setup(box_size: Vector3, color: Color) -> void:
 	add_child(collider)
 
 
+## Gives the box a realistic equipment look: the box is painted with `body_material` (so it no longer
+## glows all over) and the mesh is returned to hang details on. Details that should glow with the state
+## colour and brighten when aimed at use status_material(). Set colour, highlight and press still work.
+func use_equipment_body(body_material: Material) -> Node3D:
+	_mesh.material_override = body_material
+	return _mesh
+
+
+## The glowing state material (violet, cyan once repaired, brighter while aimed at).
+func status_material() -> StandardMaterial3D:
+	return _material
+
+
 func set_color(color: Color) -> void:
 	if _material:
 		_material.albedo_color = color

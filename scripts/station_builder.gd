@@ -72,6 +72,10 @@ const WINDOW_HALF_WIDTH := 1.6
 const WINDOW_SILL := 0.9
 const WINDOW_TOP := 2.4
 const STAR_COUNT := 500
+const STAR_DISTANCE := 220.0                 # stars sit this far out (beyond the Earth, which hides those behind it)
+const STAR_VIEWPOINT := Vector3(24.0, 1.5, 0.0)   # the corridor, where the stars are seen from
+const EARTH_CENTRE := Vector3(24.0, 14.0, 125.0)  # the Earth, filling the view through the windows
+const EARTH_RADIUS := 40.0
 const RIB_SPACING := 6.0                     # structural ribs along the corridor
 
 const STRIP_ENERGY_OFF := 0.5     # ceiling strip while the system is down
@@ -248,6 +252,7 @@ static func build(parent: Node3D, puzzles: Dictionary, theme: Dictionary = {}, r
 		var breaker := _add_interactable(
 			parent, "breaker_%d" % i, "FLIP BREAKER B%d" % (i + 1),
 			Vector3(x, TERMINAL_HEIGHT * 0.5, ROOM_BACK_Z + 0.4), Vector3(BREAKER_WIDTH, TERMINAL_HEIGHT, 0.4), Rules.COLOR_VIOLET)
+		RoomDressing.dress_breaker(breaker)
 		breakers.append(breaker)
 		interactables.append(breaker)
 		# The name and rating are printed on the breaker itself (its front face).
@@ -261,6 +266,7 @@ static func build(parent: Node3D, puzzles: Dictionary, theme: Dictionary = {}, r
 	var oxygen_console := _add_interactable(
 		parent, "oxygen_console", "OPEN VALVE CONTROLS",
 		Vector3(oxygen_x, TERMINAL_HEIGHT * 0.5, ROOM_BACK_Z + 0.5), Vector3(1.2, TERMINAL_HEIGHT, 0.6), Rules.COLOR_VIOLET)
+	RoomDressing.dress_console(oxygen_console, "oxygen")
 	interactables.append(oxygen_console)
 	_add_label(parent, "VALVE\nCONTROLS", Vector3(oxygen_x, 1.35, ROOM_BACK_Z + 0.5 + 0.3 + 0.01), 30, Rules.COLOR_GOLD)
 
@@ -272,6 +278,7 @@ static func build(parent: Node3D, puzzles: Dictionary, theme: Dictionary = {}, r
 	var comms_console := _add_interactable(
 		parent, "comms_console", "OPEN FREQUENCY TUNER",
 		Vector3(comms_x, TERMINAL_HEIGHT * 0.5, ROOM_BACK_Z + 0.5), Vector3(1.2, TERMINAL_HEIGHT, 0.6), Rules.COLOR_VIOLET)
+	RoomDressing.dress_console(comms_console, "comms")
 	interactables.append(comms_console)
 	_add_label(parent, "FREQUENCY\nTUNER", Vector3(comms_x, 1.35, ROOM_BACK_Z + 0.5 + 0.3 + 0.01), 30, Rules.COLOR_GOLD)
 
@@ -297,6 +304,7 @@ static func build(parent: Node3D, puzzles: Dictionary, theme: Dictionary = {}, r
 	var cooling_console := _add_interactable(
 		parent, "cooling_console", "OPEN COOLANT CONTROL",
 		Vector3(cooling_x, TERMINAL_HEIGHT * 0.5, ROOM_BACK_Z + 0.5), Vector3(1.2, TERMINAL_HEIGHT, 0.6), Rules.COLOR_VIOLET)
+	RoomDressing.dress_console(cooling_console, "cooling")
 	interactables.append(cooling_console)
 	_add_label(parent, "COOLANT\nCONTROL", Vector3(cooling_x, 1.35, ROOM_BACK_Z + 0.5 + 0.3 + 0.01), 30, Rules.COLOR_GOLD)
 
@@ -316,8 +324,7 @@ static func build(parent: Node3D, puzzles: Dictionary, theme: Dictionary = {}, r
 		_add_screen(parent, Vector3(sign_x, 1.7, ROOM_FACE_Z - PLATE_OFFSET), Vector2(1.6, 0.7))
 		_add_label(parent, "GAS LEAK\nWAIT FOR THE LAMP", Vector3(sign_x, 1.7, ROOM_FACE_Z), 18, Color(0.5, 1.0, 0.6))
 
-	_add_room_props(parent, reactor_material)
-	_add_kit_dressing(parent)
+	RoomDressing.dress_rooms(parent, reactor_material)
 	_add_mood_lights(parent)
 
 	# --- The optional Cryo Bay at the west end, on the way to the reboot terminal: the sleeping crew
@@ -330,10 +337,10 @@ static func build(parent: Node3D, puzzles: Dictionary, theme: Dictionary = {}, r
 	var reboot := _add_interactable(
 		parent, "reboot_terminal", "REBOOT STATION",
 		Vector3(reboot_x, TERMINAL_HEIGHT * 0.5, 0.0), Vector3(0.5, TERMINAL_HEIGHT, 1.4), Rules.COLOR_GOLD)
+	RoomDressing.dress_reboot(reboot)
 	interactables.append(reboot)
-	# Dark text, no outline: the terminal is light (gold, then cyan once ready). Its face
-	# looks east (+X), so the label is turned 90 degrees.
-	_add_label(parent, "REBOOT\nSTATION", Vector3(reboot_x + 0.25 + 0.01, 1.2, 0.0), 36, Color(0.06, 0.05, 0.12), 90.0, 0)
+	# Gold text on the terminal's dark label plate. Its face looks east (+X), so the label is turned 90 degrees.
+	_add_label(parent, "REBOOT\nSTATION", Vector3(reboot_x + 0.25 + 0.01, 1.2, 0.0), 36, Rules.COLOR_GOLD, 90.0)
 
 	# --- Corridor hazards: two gas vents, and a zero-gravity zone between Oxygen and Comms.
 	var hazards: Array[HazardZone] = []
@@ -365,6 +372,7 @@ static func build(parent: Node3D, puzzles: Dictionary, theme: Dictionary = {}, r
 			parent, switch_id, "RESTORE GRAVITY (%d s)" % int(gravity.off_seconds),
 			Vector3(switch_x, TERMINAL_HEIGHT * 0.5, HUB_FRONT_Z - 0.25), Vector3(0.9, TERMINAL_HEIGHT, 0.5), Rules.COLOR_VIOLET)
 		gravity_switch.set_meta("gravity_zone", gravity)
+		RoomDressing.dress_gravity_switch(gravity_switch)
 		gravity_switches.append(gravity_switch)
 		interactables.append(gravity_switch)
 		_add_label(parent, "GRAVITY\nCONTROL", Vector3(switch_x, 1.35, HUB_FRONT_Z - 0.25 - 0.25 - 0.01), 28, Rules.COLOR_GOLD, 180.0)
@@ -482,6 +490,11 @@ static func _add_space_outside(parent: Node3D) -> void:
 	for i in STAR_COUNT:
 		var position := Vector3(rng.randf_range(-30.0, 80.0), rng.randf_range(-20.0, 45.0), rng.randf_range(25.0, 90.0))
 		var size := rng.randf_range(0.12, 0.34) * position.z / 40.0
+		# Push every star far out along its line of sight from the corridor, well behind the Earth,
+		# so the planet hides the stars behind it (they look the same size, just further away).
+		var push := STAR_DISTANCE / position.z
+		position = STAR_VIEWPOINT + (position - STAR_VIEWPOINT) * push
+		size *= push
 		multi.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(size, size, size)), position))
 		var tint := rng.randf()
 		multi.set_instance_color(i, Color(1.0, 0.95, 0.85).lerp(Color(0.7, 0.85, 1.0), tint) * rng.randf_range(0.6, 1.0))
@@ -491,32 +504,7 @@ static func _add_space_outside(parent: Node3D) -> void:
 	stars.material_override = star_material
 	parent.add_child(stars)
 
-	var centre := Vector3(24.0, 14.0, 125.0)
-	_add_space_sphere(parent, "Atmosphere", centre + Vector3(0.0, 0.0, 2.0), 44.0, Color(0.3, 0.8, 1.0, 0.35))
-	_add_space_sphere(parent, "Planet", centre, 40.0, Color(0.2, 0.42, 0.85))
-	# A second, darker sphere shifted towards the camera and away from the light leaves
-	# only a bright crescent of the planet showing.
-	_add_space_sphere(parent, "PlanetNight", centre + Vector3(13.0, -6.0, -5.0), 40.5, Color(0.015, 0.02, 0.07))
-
-
-static func _add_space_sphere(parent: Node3D, node_name: String, center: Vector3, radius: float, color: Color) -> void:
-	var sphere := SphereMesh.new()
-	sphere.radius = radius
-	sphere.height = radius * 2.0
-	sphere.radial_segments = 48
-	sphere.rings = 24
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.albedo_color = color
-	material.disable_fog = true
-	if color.a < 1.0:
-		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	var instance := MeshInstance3D.new()
-	instance.name = node_name
-	instance.mesh = sphere
-	instance.material_override = material
-	instance.position = center
-	parent.add_child(instance)
+	EarthView.build(parent, EARTH_CENTRE, EARTH_RADIUS)
 
 
 ## Purely visual details that make the interior read as a space station: structural
@@ -767,31 +755,10 @@ static func _add_status_icons(parent: Node3D, at: Vector3, material: Material) -
 	return {"fault": cross, "ok": tick}
 
 
-## Optional props from the Kenney Space Station Kit (see ModelKit): barrels in the room corners and a
-## desk, screen and chair in the crew quarters. Does nothing if the model files are missing.
-## Props stay out of the walkway down the middle of each room and away from the wall panels.
-static func _add_kit_dressing(parent: Node3D) -> void:
-	if not ModelKit.available():
-		return
-	var back_z := ROOM_BACK_Z + 0.65
-	for room_id in ROOM_CENTERS_X:
-		var cx: float = ROOM_CENTERS_X[room_id]
-		for side in [-1.0, 1.0]:
-			# Two orange barrels in each back corner (not in the walkway, not against the wall panels).
-			ModelKit.place(parent, "container-wide", Vector3(cx + side * 2.5, 0.0, back_z + 0.1), 0.0, 1.4)
-			ModelKit.place(parent, "container", Vector3(cx + side * 2.5, 0.0, back_z + 1.0), 0.0, 1.2)
-	# Crew quarters: a screen on the desk, and a chair, and a tall locker in the back corner.
-	ModelKit.place(parent, "computer-screen", Vector3(BEDROOM_X + 0.9, 0.8, ROOM_BACK_Z + 0.55), 0.0, 0.9, false)
-	ModelKit.place(parent, "chair-cushion", Vector3(BEDROOM_X + 0.9, 0.0, ROOM_BACK_Z + 1.35), 180.0, 1.7, false)
-	ModelKit.place(parent, "container-tall", Vector3(BEDROOM_X - 2.55, 0.0, ROOM_BACK_Z + 0.6), 0.0, 1.9)
-
-
-## Soft accent lights that give each room warm and cool areas instead of one flat tone: a cool
-## spotlight washing the back wall (where the panel is) and warm amber glows in the back corners.
+## A cool spotlight washing each room's back wall, where the panel is. No shadows, so it is cheap.
 ## No shadows, so they are cheap. Placed away from the walkway so nothing changes for the player.
 static func _add_mood_lights(parent: Node3D) -> void:
 	var cool := Color(0.78, 0.9, 1.0)
-	var warm := Color(1.0, 0.66, 0.28)
 	for room_id in ROOM_CENTERS_X:
 		var cx: float = ROOM_CENTERS_X[room_id]
 		var spot := SpotLight3D.new()
@@ -805,74 +772,6 @@ static func _add_mood_lights(parent: Node3D) -> void:
 		spot.spot_angle = 32.0
 		spot.spot_angle_attenuation = 0.8
 		parent.add_child(spot)
-		for side in [-1.0, 1.0]:
-			_add_light(parent, Vector3(cx + side * 2.5, 1.4, ROOM_BACK_Z + 0.9), warm, 1.3, 4.0)
-
-
-## Props that make each room look like what it is, none of them in the way of its console:
-## cabinets with amber indicator lights in Power, gas tanks in Oxygen, server racks and a dish in
-## Comms, and rings and pipes round the reactor in Cooling. The rings share the reactor's glow,
-## so they turn cyan when Cooling is repaired.
-static func _add_room_props(parent: Node3D, reactor_material: StandardMaterial3D) -> void:
-	var room_center_z := (HUB_BACK_Z + ROOM_BACK_Z) * 0.5
-	var steel := _solid_material(Color(0.24, 0.27, 0.35))
-	steel.metallic = 0.55
-	steel.roughness = 0.5
-	var dark_steel := _solid_material(Color(0.14, 0.16, 0.22))
-	dark_steel.metallic = 0.5
-	dark_steel.roughness = 0.55
-	var amber := _glow_material(Color(1.0, 0.7, 0.2), 1.1)
-	var violet := _glow_material(Rules.COLOR_VIOLET, 1.0)
-
-	# Power: two tall cabinets on each side wall, with a column of amber lights.
-	var power_x: float = ROOM_CENTERS_X["power"]
-	for side in [-1.0, 1.0]:
-		for z in [room_center_z + 0.9, room_center_z - 0.5]:
-			var cabinet_x: float = power_x + side * 2.45
-			_add_box(parent, "Cabinet", Vector3(cabinet_x, 1.05, z), Vector3(0.6, 2.1, 0.9), dark_steel)
-			for i in 5:
-				_add_glow_box(parent, Vector3(cabinet_x - side * 0.31, 0.5 + float(i) * 0.3, z), Vector3(0.03, 0.09, 0.5), amber)
-
-	# Oxygen: gas tanks (cylinders on the floor, with bands) along the side walls.
-	var oxygen_x: float = ROOM_CENTERS_X["oxygen"]
-	for side in [-1.0, 1.0]:
-		for z in [room_center_z + 0.8, room_center_z - 0.7]:
-			var tank_x: float = oxygen_x + side * 2.45
-			_add_cylinder_solid(parent, "Tank", Vector3(tank_x, 1.15, z), 0.42, 2.3, steel)
-			for band_y in [0.45, 1.85]:
-				_add_cylinder_glow(parent, Vector3(tank_x, band_y, z), 0.44, 0.07, amber)
-			_add_cylinder_glow(parent, Vector3(tank_x, 2.4, z), 0.12, 0.2, dark_steel)   # the valve on top
-
-	# Comms: server racks with rows of small lights, and a dish on the east rack.
-	var comms_x: float = ROOM_CENTERS_X["comms"]
-	for side in [-1.0, 1.0]:
-		for z in [room_center_z + 0.9, room_center_z - 0.5]:
-			var rack_x: float = comms_x + side * 2.45
-			_add_box(parent, "Rack", Vector3(rack_x, 1.0, z), Vector3(0.6, 2.0, 0.8), dark_steel)
-			for i in 8:
-				var light_material := violet if (i + int(z * 10.0)) % 3 != 0 else amber
-				_add_glow_box(parent, Vector3(rack_x - side * 0.31, 0.3 + float(i) * 0.22, z), Vector3(0.03, 0.05, 0.5), light_material)
-	var dish_base := Vector3(comms_x + 2.45, 2.0, room_center_z - 0.5)
-	_add_cylinder_glow(parent, dish_base + Vector3(0.0, 0.2, 0.0), 0.05, 0.4, steel)
-	var dish := SphereMesh.new()
-	dish.radius = 0.5
-	dish.height = 0.5
-	dish.is_hemisphere = true
-	var dish_instance := MeshInstance3D.new()
-	dish_instance.name = "Dish"
-	dish_instance.mesh = dish
-	dish_instance.material_override = steel
-	dish_instance.position = dish_base + Vector3(0.0, 0.5, 0.0)
-	dish_instance.rotation = Vector3(deg_to_rad(-60.0), deg_to_rad(90.0), 0.0)
-	parent.add_child(dish_instance)
-
-	# Cooling: three glowing rings round the reactor core, and two pipes up to the ceiling.
-	var cooling_x: float = ROOM_CENTERS_X["cooling"]
-	var core_at := Vector3(cooling_x - 2.0, 0.0, room_center_z)
-	for ring_y in [0.65, 1.45, 2.25]:
-		_add_cylinder_glow(parent, core_at + Vector3(0.0, ring_y, 0.0), 0.62, 0.07, reactor_material)
-	for pipe_offset in [Vector3(0.0, 0.0, 0.9), Vector3(0.0, 0.0, -0.9)]:
-		_add_cylinder_glow(parent, core_at + pipe_offset + Vector3(0.0, 1.5, 0.0), 0.09, 3.0, steel)
 
 
 ## A cylinder with a collider (tanks and the like), standing with its centre at `center`.
