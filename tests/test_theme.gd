@@ -34,7 +34,8 @@ func _initialize() -> void:
 	StationBuilder.build(world, PuzzleGenerator.generate(1, 0), theme)
 	var floor_body: StaticBody3D = world.get_node("CorridorFloor")
 	var floor_color := ((floor_body.get_child(0) as MeshInstance3D).material_override as StandardMaterial3D).albedo_color
-	_check(floor_color == theme["floor"], "the station floor uses the shift's theme colour")
+	# With a real floor photo the theme colour is lightened (TextureKit.tint_for), otherwise used as is.
+	_check(floor_color == TextureKit.tint_for("floor", theme["floor"]), "the station floor uses the shift's theme colour")
 	world.queue_free()
 
 	# Through the real main scene: a retry keeps the theme, the next shift changes it.

@@ -24,5 +24,13 @@ When you distribute an exported build, include Godot's licence text and third-pa
 
 ## Optional textures (`assets/textures/`)
 
-No texture images are included yet. If you add any (`wall`, `floor`, `ceiling`), list each here with its
-name, author, source link and licence (CC0 is the plan). The game draws its own textures when a file is missing.
+The game draws its own textures when a file is missing, so these images are optional.
+
+| File | Texture | Author | Source | Licence |
+| --- | --- | --- | --- | --- |
+| `wall.jpg` | Metal Plate (diffuse, 1k) | Rob Tuytel | https://polyhaven.com/a/metal_plate | CC0 |
+| `floor.jpg` | Metal Plate 02 (diffuse, 1k) | Rob Tuytel | https://polyhaven.com/a/metal_plate_02 | CC0 |
+| `ceiling.jpg` | Corrugated Iron (diffuse, 1k) | Jenelle van Heerden, Dimitrios Savva | https://polyhaven.com/a/corrugated_iron | CC0 |
+
+Poly Haven publishes all of its assets under CC0 (https://polyhaven.com/license).
+Add a row here for any new image.

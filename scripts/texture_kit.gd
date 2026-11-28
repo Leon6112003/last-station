@@ -8,6 +8,8 @@ extends RefCounted
 const DIR := "res://assets/textures/"
 const EXTENSIONS: Array[String] = ["jpg", "png", "webp"]
 const NAMES: Array[String] = ["wall", "floor", "ceiling"]
+## Real photos are darker than the drawn textures, so their tint is moved this far toward white.
+const PHOTO_TINT_LIFT := 0.55
 
 
 ## The image named `base` (without extension), or null when there is none.
@@ -30,3 +32,11 @@ static func available(base: String) -> bool:
 static func texture_or(base: String, fallback: Texture2D) -> Texture2D:
 	var real := load_texture(base)
 	return real if real != null else fallback
+
+
+## The tint for a surface: the theme colour as is for a drawn texture, or lifted toward white for a
+## real image (photos are darker, and the full theme tint would make the walls nearly black).
+static func tint_for(base: String, theme_colour: Color) -> Color:
+	if available(base):
+		return theme_colour.lerp(Color.WHITE, PHOTO_TINT_LIFT)
+	return theme_colour
