@@ -59,6 +59,15 @@ const PLATE_OFFSET := 0.03                  # plates sit this far behind their t
 const GAS_XS := [6.0, 18.0]                 # gas vents: Bedroom-Power and Power-Oxygen
 const GAS_PHASE_OFFSETS := [8.0, 4.5]       # seconds into each cycle when a shift starts
 const GAS_LENGTH := 6.0
+# The pipe each leak cracks open, relative to the leak's centre: its middle, the way the gas sprays,
+# the direction the pipe runs and its radius (they match the pipes built here and in RoomDressing).
+const CORRIDOR_PIPE := Vector3(-0.4, 1.4, 1.05)            # the ceiling pipe by the south wall
+const CORRIDOR_PIPE_RADIUS := 0.12
+const CORRIDOR_SPRAY := Vector3(0.15, -0.75, -0.65)        # down and out across the corridor
+const LEAK_PIPES := {
+	"oxygen": {"center": Vector3(1.3, 0.65, -1.9), "spray": Vector3(-0.25, -0.15, 1.0), "axis": Vector3.RIGHT, "radius": 0.06},   # the valve manifold
+	"cooling": {"center": Vector3(0.4, 0.54, -2.0), "spray": Vector3(0.35, -0.1, 1.0), "axis": Vector3.BACK, "radius": 0.05},    # a coolant line into the wall
+}
 const ROOM_LEAK_EXTRA_QUIET := 3.0          # room leaks are quiet this much longer...
 const ROOM_LEAK_VENTING_FACTOR := 0.6       # ...and vent for this share of the corridor vents' time
 const GRAVITY_X := 30.0                       # the first gravity zone, between Oxygen and Comms
@@ -317,7 +326,11 @@ static func build(parent: Node3D, puzzles: Dictionary, theme: Dictionary = {}, r
 		leak_xs["cooling"] = cooling_x
 	for room_id in leak_xs:
 		var leak_x: float = leak_xs[room_id]
-		var leak := HazardZone.create(Vector3(4.5, 2.8, 4.0), Vector3(leak_x, 1.4, ROOM_BACK_Z + 2.2), 4.0, run_number, ROOM_LEAK_EXTRA_QUIET, ROOM_LEAK_VENTING_FACTOR)
+		# The gas escapes from a crack in the room's own pipework, spraying out into the room: the
+		# oxygen manifold on the back wall, or (steam, in SURGE) a coolant line behind the console.
+		var pipe: Dictionary = LEAK_PIPES[room_id]
+		var leak := HazardZone.create(Vector3(4.5, 2.8, 4.0), Vector3(leak_x, 1.4, ROOM_BACK_Z + 2.2), 4.0, run_number, ROOM_LEAK_EXTRA_QUIET, ROOM_LEAK_VENTING_FACTOR,
+			pipe["center"], pipe["spray"], pipe["axis"], pipe["radius"])
 		parent.add_child(leak)
 		room_leaks[room_id] = leak
 		var sign_x := leak_x + (-2.0 if room_id == "oxygen" else 2.0)
@@ -350,7 +363,9 @@ static func build(parent: Node3D, puzzles: Dictionary, theme: Dictionary = {}, r
 		var phase_offset: float = GAS_PHASE_OFFSETS[i]
 		if Rules.has_mod(Rules.MOD_BLACKOUT):
 			phase_offset += Rules.BLACKOUT_PHASE_STEP * float(maxi(run_number, 1) - 1) * float(i + 1)
-		var gas := HazardZone.create(Vector3(Rules.gas_length(run_number), 2.8, 3.0), Vector3(gas_x, 1.4, 0.0), phase_offset, run_number)
+		# The gas jets from a crack on the underside of the ceiling pipe by the south wall.
+		var gas := HazardZone.create(Vector3(Rules.gas_length(run_number), 2.8, 3.0), Vector3(gas_x, 1.4, 0.0), phase_offset, run_number,
+			0.0, 1.0, CORRIDOR_PIPE, CORRIDOR_SPRAY, Vector3.RIGHT, CORRIDOR_PIPE_RADIUS)
 		parent.add_child(gas)
 		hazards.append(gas)
 		# A warning sign on the wall beside the vent (readable from the corridor).

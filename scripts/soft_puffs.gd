@@ -10,6 +10,8 @@ const NEAR_FADE_START := 0.8          ## closer than this (metres from the camer
 const NEAR_FADE_END := 3.0            ## and it is fully solid again from here
 
 var emitting: bool = false
+var fade_speed: float = FADE_SPEED     ## a slower fade makes the cloud linger after it stops (gas haze)
+var fall: bool = false                 ## puffs sink instead of rising (cold, heavy gas)
 
 var _strength: float = 0.0
 var _time: float = 0.0
@@ -58,8 +60,22 @@ func setup(colour: Color, box: Vector3, amount: int, lifetime: float, size_min: 
 	visible = false
 
 
+## Uses another puff texture (for example ParticleFx.mist_texture() for gas).
+func use_texture(texture: Texture2D) -> void:
+	if not _puffs.is_empty():
+		((_puffs[0].mesh as QuadMesh).material as StandardMaterial3D).albedo_texture = texture
+
+
+## Puffs closer than `start` metres to the camera are invisible, fully drawn from `end`.
+func set_near_fade(start: float, end: float) -> void:
+	if not _puffs.is_empty():
+		var material := (_puffs[0].mesh as QuadMesh).material as StandardMaterial3D
+		material.distance_fade_min_distance = start
+		material.distance_fade_max_distance = end
+
+
 func _process(delta: float) -> void:
-	_strength = move_toward(_strength, 1.0 if emitting else 0.0, FADE_SPEED * delta)
+	_strength = move_toward(_strength, 1.0 if emitting else 0.0, fade_speed * delta)
 	visible = _strength > 0.01
 	if not visible:
 		return
@@ -69,6 +85,7 @@ func _process(delta: float) -> void:
 		var fade := sin(PI * age)                                       # fades in, then out
 		var size := lerpf(_size_min, _size_max, _sizes[i]) * (0.6 + 0.4 * age)
 		var sway := Vector3(sin(_time * 0.7 + float(i)), 0.0, cos(_time * 0.6 + float(i) * 1.7)) * SWAY
-		_puffs[i].position = _bases[i] + Vector3(0.0, _rise * _lifetime * (age - 0.5), 0.0) + sway
+		var drift := _rise * _lifetime * (age - 0.5) * (-1.0 if fall else 1.0)
+		_puffs[i].position = _bases[i] + Vector3(0.0, drift, 0.0) + sway
 		_puffs[i].scale = Vector3.ONE * size
 		_puffs[i].transparency = 1.0 - _peak * fade * _strength

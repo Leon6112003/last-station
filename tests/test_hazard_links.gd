@@ -15,6 +15,7 @@ func _initialize() -> void:
 	await _test_gravity()
 	await _test_station()
 	await _test_real_game()
+	await _test_gas_mist()
 	_remove_save()
 	print("")
 	if _failures == 0:
@@ -60,7 +61,7 @@ func _test_gravity() -> void:
 	_check(grid.armed and not grid.offline, "a grid starts on")
 	grid.go_offline()
 	_check(grid.offline and not grid.armed and changes.size() == 1 and not changes[0], "going offline switches it off and says so once")
-	_check(grid._barrier.collision_layer == 0, "an offline grid is no longer a wall")
+	_check(grid.find_children("*", "StaticBody3D", true, false).is_empty(), "a gravity zone is never a wall (nothing solid in it)")
 	for i in 100:
 		grid.tick(1.0, false)
 	_check(not grid.armed and changes.size() == 1, "it never switches itself on again")
@@ -200,3 +201,26 @@ func _check(condition: bool, label: String) -> void:
 	else:
 		print("FAIL  " + label)
 		_failures += 1
+
+
+## Standing in venting gas, the air turns misty and white (the station's haze thickens), and it
+## clears again after stepping out.
+func _test_gas_mist() -> void:
+	var main := await _new_main()
+	main._start_new_game()
+	await process_frame
+	var environment: Environment = main._environment
+	var clear_density := environment.fog_density
+	var vent: HazardZone = main._station["hazards"][0]
+	for i in 60:
+		vent.hit.emit(HazardZone.KIND_GAS, 0.0, i == 0)   # in the gas (no reserve cost here)
+		await process_frame
+	var misty := environment.fog_density
+	_check(misty > clear_density + 0.08 and environment.fog_light_color.v > 0.6, "standing in venting gas turns the air misty and pale (fog %.3f -> %.3f)" % [clear_density, misty])
+	var waited_from := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - waited_from < 2000:   # the mist takes about 1.25 s to clear
+		await process_frame
+	_check(absf(environment.fog_density - clear_density) < 0.01, "after stepping out the air clears again (%.3f)" % environment.fog_density)
+	main.queue_free()
+	await process_frame
+

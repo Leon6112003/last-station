@@ -24,6 +24,10 @@ const HIT_DANGER_DECAY_PER_SECOND := 0.2
 const NOTICE_SECONDS := 2.5
 const AMBIENT_ENERGY := 1.0         # bright enough to read the rooms; mood comes from the coloured lights
 const FOG_DENSITY := 0.012          # haze that gives the corridors depth
+const GAS_MIST_FOG := 0.12          # extra haze while standing in venting gas (the air turns misty)
+const GAS_MIST_COLOUR := Color(0.72, 0.75, 0.8)
+const GAS_MIST_IN_SPEED := 1.6      # the mist closes in over about half a second...
+const GAS_MIST_OUT_SPEED := 0.8     # ...and clears more slowly after you step out
 const GLOW_INTENSITY := 0.9
 const GLOW_BLOOM := 0.15
 const GLOW_THRESHOLD := 0.8
@@ -105,6 +109,8 @@ var _theme: Dictionary = ShiftTheme.for_shift(1)
 var sound: SoundBank
 var _third_person: bool = false   # kept across shifts until changed
 var _front_view: bool = false
+var _gas_mist: float = 0.0          # 0 clear .. 1 standing in venting gas (see _update_gas_mist)
+var _last_gas_hit_msec: int = -100000
 var _hit_danger: float = 0.0   # music only: jumps to 1 when the player is hurt, then fades
 var _fade_tween: Tween
 var _ambience_rng := RandomNumberGenerator.new()   # sound timing only; never used for game rules
@@ -268,6 +274,7 @@ func _update_mood(delta: float) -> void:
 		hub_light.light_energy = 0.25 * flicker if gm.repaired_count() < Rules.SYSTEMS_TOTAL else 0.0
 		_environment.ambient_light_energy = AMBIENT_ENERGY
 		_environment.fog_light_color = _theme["fog"]
+	_update_gas_mist(delta)
 	# A clock ticks and tocks while the reserve is low, faster in the last seconds.
 	if low and running:
 		_tick_timer -= delta
@@ -1549,8 +1556,18 @@ func _on_system_repaired(system_id: String) -> void:
 
 
 ## A hazard zone saw the player inside while active. GameManager applies the cost.
+## Standing in venting gas the air around you turns misty and white (the station's haze thickens
+## and pales), so being inside a leak looks like it; it clears after you step out or it stops.
+func _update_gas_mist(delta: float) -> void:
+	var inside := Time.get_ticks_msec() - _last_gas_hit_msec < 250
+	_gas_mist = move_toward(_gas_mist, 1.0 if inside else 0.0, (GAS_MIST_IN_SPEED if inside else GAS_MIST_OUT_SPEED) * delta)
+	_environment.fog_density = FOG_DENSITY + GAS_MIST_FOG * _gas_mist
+	_environment.fog_light_color = _environment.fog_light_color.lerp(GAS_MIST_COLOUR, 0.85 * _gas_mist)
+
+
 func _on_hazard_zone_hit(kind: String, seconds: float, first: bool) -> void:
 	gm.hazard_damage(kind, seconds)
+	_last_gas_hit_msec = Time.get_ticks_msec()
 	_hit_danger = 1.0
 	if first:
 		_flash_fault()

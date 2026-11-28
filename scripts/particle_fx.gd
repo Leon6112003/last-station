@@ -8,6 +8,7 @@ extends RefCounted
 const SOFT_TEXTURE_SIZE := 64
 
 static var _soft_texture: Texture2D = null
+static var _mist_texture: Texture2D = null
 
 
 ## A round dot that fades to nothing at its edge, so each puff looks soft.
@@ -25,6 +26,25 @@ static func soft_texture() -> Texture2D:
 		texture.height = SOFT_TEXTURE_SIZE
 		_soft_texture = texture
 	return _soft_texture
+
+
+## A wisp of mist: very soft, with no visible edge or bright centre (a smooth bell-shaped falloff),
+## so overlapping vapour puffs look like gas rather than white discs.
+static func mist_texture() -> Texture2D:
+	if _mist_texture == null:
+		var gradient := Gradient.new()
+		gradient.colors = PackedColorArray([Color(1, 1, 1, 0.55), Color(1, 1, 1, 0.35), Color(1, 1, 1, 0.12), Color(1, 1, 1, 0)])
+		gradient.offsets = PackedFloat32Array([0.0, 0.3, 0.65, 1.0])
+		gradient.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CUBIC
+		var texture := GradientTexture2D.new()
+		texture.gradient = gradient
+		texture.fill = GradientTexture2D.FILL_RADIAL
+		texture.fill_from = Vector2(0.5, 0.5)
+		texture.fill_to = Vector2(1.0, 0.5)
+		texture.width = SOFT_TEXTURE_SIZE
+		texture.height = SOFT_TEXTURE_SIZE
+		_mist_texture = texture
+	return _mist_texture
 
 
 ## Makes an emitter that is off until `emitting` is set to true. `colour.a` is the strongest a

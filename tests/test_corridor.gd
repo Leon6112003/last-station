@@ -114,16 +114,19 @@ func _test_gravity() -> void:
 
 func _test_particle_effects() -> void:
 	var gas := _gas()
-	var puffs := gas.get_node("GasPuffs") as SoftPuffs
-	var wisps := gas.get_node("GasWisps") as SoftPuffs
-	_check(puffs != null and wisps != null, "a gas vent has puff and wisp particles")
-	_check(not puffs.emitting and not wisps.emitting, "a quiet vent shows no gas particles")
+	var jet := gas.get_node("GasJet") as GasJet
+	var haze := gas.get_node("GasHaze") as SoftPuffs
+	_check(jet != null and haze != null and gas.find_child("LeakCrack", false, false) != null, "a gas vent has a crack in a pipe, a vapour jet from it and a haze")
+	_check(is_zero_approx(jet.intensity) and not haze.emitting, "a quiet vent shows no gas")
 	gas.tick(Rules.GAS_OFF_SECONDS + 0.1, false)
-	_check(wisps.emitting and not puffs.emitting, "a warning shows only amber wisps")
+	_check(jet.sputter and jet.intensity > 0.0 and jet.intensity < 1.0 and not haze.emitting, "a warning makes the crack sputter in short bursts, with no haze yet")
 	gas.tick(Rules.GAS_WARN_SECONDS + 0.1, false)
-	_check(puffs.emitting and not wisps.emitting, "a venting vent shows green puffs")
+	_check(is_equal_approx(jet.intensity, 1.0) and not jet.sputter and haze.emitting, "a venting vent jets steadily and fills the zone with haze")
+	var light := gas.find_children("*", "OmniLight3D", false, false)[0] as OmniLight3D
+	_check(light.light_color == Rules.COLOR_FAULT and light.light_energy > 0.0, "venting flashes a red warning light (not a green glow)")
+	_check(jet.position.distance_to(gas.leak_from) < 0.01 and gas.leak_dir.y < 0.0, "the jet comes from the crack and sprays downward")
 	gas.seal()
-	_check(not puffs.emitting and not wisps.emitting, "a sealed vent shows no particles")
+	_check(is_zero_approx(jet.intensity) and not haze.emitting, "a sealed vent shows no gas")
 	var gravity := _gravity()
 	var sparkles := gravity.get_node("AntigravitySparkles") as SoftPuffs
 	_check(sparkles != null and sparkles.emitting, "a failed gravity zone shows rising sparkles")
