@@ -1,0 +1,46 @@
+
+ORACLE tournament  questions=120  pairings=3  games=360  seed=20261203  Godot 4.7.2-stable (official)
+
+== Accuracy per player (a question counts as solved at >= 0.5 points) ==
+player    solved  95% CI           clean (1.0)  mean points
+baseline   50/120  [0.332, 0.506]    31/120      0.338
+v1        111/120  [0.864, 0.960]    75/120      0.775
+v2        120/120  [0.969, 1.000]   120/120      1.000
+
+== Head to head (score = (wins + 0.5 draws) / games) ==
+pairing           W    D    L    score  95% CI
+v1   vs baseline    61   59    0    0.754  [0.670, 0.823]
+v2   vs baseline    89   31    0    0.871  [0.799, 0.920]
+v2   vs v1          45   75    0    0.688  [0.600, 0.764]
+
+== Elo (start 1500, K=16, mean +/- sd over 200 shuffled orders) ==
+baseline  1325 +/- 15
+v1        1520 +/- 14
+v2        1655 +/- 15
+
+== Solved by phrasing style ==
+exact     baseline 10/25  v1 25/25  v2 25/25
+casual    baseline 10/25  v1 25/25  v2 25/25
+no_word   baseline 11/25  v1 20/25  v2 25/25
+terse     baseline 11/25  v1 25/25  v2 25/25
+messy     baseline 8/20  v1 16/20  v2 20/20
+
+== Games where v1 (shipped) scored 0 ==
+- [power/no_word] Q: ok so the panel says SHED and its on B, B1 is 480 V, B2 is 277 V, B3 is 208 V, B4 is 400 V. breakers order pls
+    expected: flip B3 B2 B4 B1
+    v1: Protocol A, SHED: flip them from the highest voltage to the lowest. Protocol B, SHED: flip them from the lowest voltage to the highest. / (From the manual: Power: Breaker Order)
+- [power/messy] Q: ok so the panel says RESTORE and its protocl B, B1 is 240 V, B2 is 277 V, B3 is 120 V, B4 is 208 V. breakers order pls
+    expected: flip B2 B1 B4 B3
+    v1: Protocol A, RESTORE: flip the breakers from the lowest voltage to the highest. Protocol B, RESTORE: flip them from the highest voltage to the lowest. / (From the manual: Power: Breaker Order)
+total: 9 of 120 questions
+
+== Held-out phrasings (not seen when v2's fix was written): solved per player ==
+baseline  12/25  [0.300, 0.665]
+v1        20/25  [0.609, 0.911]
+v2        21/25  [0.653, 0.936]
+
+== Games where v2 did not score full points ==
+total: 0 of 120 questions
+
+== v2 normalisation false-positive check ==
+ordinary sentences changed: 0 of 10

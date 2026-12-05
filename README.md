@@ -45,7 +45,7 @@ A wrong breaker costs 15 s; wrong valves, a wrong frequency or a wrong coolant f
 
 ## Look and lighting (optional props)
 
-The station is built from code, and a few optional 3D props from the CC0 **Kenney Space Station Kit** dress it (`assets/kenney_space-station-kit/`, loaded by `scripts/model_kit.gd`): orange barrels in each room's back corners, and a desk screen, chair and tall locker in the crew quarters. If the model files are missing, the game builds the plain station without them. The mood comes from the shift colour theme, ACES tone mapping with a little extra contrast and brightness, glow and haze (constants at the top of `scripts/main.gd`), a cool spotlight on each room's panel and warm corner lights (`_add_mood_lights` in `scripts/station_builder.gd`).
+The station is built from code. Each room is dressed with realistic equipment made from primitives in `scripts/room_dressing.gd`: switchgear cabinets, cable trays and conduit in Power; oxygen and nitrogen cylinder racks and a valve manifold in Oxygen; server racks and a radio desk in Comms; a caged reactor, coolant lines, a heat exchanger and a pump in Cooling; lockers, a desk and a bookshelf in the crew quarters. The puzzle objects look like real equipment (switchgear, control consoles, the reboot terminal, a gravity lever box) with a status screen that keeps the red/violet/cyan state colours. A few optional CC0 props from the **Kenney Space Station Kit** (a desk screen and two chairs, loaded by `scripts/model_kit.gd`) and optional CC0 textures (`assets/textures/`, see LICENSES.md) are used when present; without them the game draws its own. The windows look out on a procedural Earth (`scripts/earth_view.gd`). The mood comes from the shift colour theme, ACES tone mapping, glow and haze (constants at the top of `scripts/main.gd`), a neutral work light in each room and a cool spotlight on each room's panel.
 
 ## Controls
 
@@ -88,7 +88,7 @@ Pick **Rookie**, **Engineer** or **Survivor** on the main menu (your choice is s
 | Less each later shift, to a floor of | 45 s, 240 s | 45 s, 180 s | 45 s, 150 s |
 | Gas drain | 6 s per second | 12 s per second | 20 s per second |
 | Zero gravity: reserve lost per second floating / gravity stays on after a switch | 1 s / 15 s | 2 s / 10 s | 4 s / 6 s |
-| ORACLE question | free | 5 s | 10 s |
+| ORACLE question | 5 s | 10 s | 20 s |
 | Hint | 10 s | 20 s | 40 s |
 | Wrong breaker / wrong valves or frequency | 8 s / 5 s | 15 s / 10 s | 30 s / 20 s |
 | Score multiplier | x0.6 | x1.0 | x1.4 |
@@ -203,7 +203,7 @@ Everything is created in code from one tiny scene. Retrieval is plain keyword sc
 ```
 ./tests/run_all.sh        # needs `godot` on PATH
 ```
-35 headless test files, 1381 checks, all passing at the time of writing (see `docs/TEST_REPORT.md`). A few tests print an ERROR/WARNING on purpose.
+36 headless test files, 1392 checks, all passing at the time of writing (see `docs/TEST_REPORT.md`). A few tests print an ERROR/WARNING on purpose.
 
 ## Changes since the original spec
 

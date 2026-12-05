@@ -1,0 +1,66 @@
+
+01 power   exact   PASS   Q: Protocol B, SHED: B1 is 400 V, B2 is 120 V, B3 is 240 V, B4 is 277 V. Which order do I flip the breakers?
+02 power   casual  PASS   Q: protocol b shed, b1 is 400 v, b2 is 240 v, b3 is 480 v, b4 is 277 v, what order
+03 power   no_word FAIL*  Q: ok so the panel says RESTORE and its on B, B1 is 277 V, B2 is 120 V, B3 is 208 V, B4 is 480 V. breakers order pls
+      expected: flip B4 B1 B3 B2
+      ORACLE:   Protocol A, RESTORE: flip the breakers from the lowest voltage to the highest. Protocol B, RESTORE: flip them from the highest voltage to the lowest. / (From the manual: Power: Breaker Order)
+04 power   terse   PASS   Q: protocol B SHED B1 400 B2 240 B3 120 B4 277 breaker order
+05 power   messy   FAIL*  Q: ok so the panel says RESTORE and its protocl A, B1 is 120 V, B2 is 480 V, B3 is 400 V, B4 is 240 V. breakers order pls
+      expected: flip B1 B4 B3 B2
+      ORACLE:   Protocol A, RESTORE: flip the breakers from the lowest voltage to the highest. Protocol B, RESTORE: flip them from the highest voltage to the lowest. / (From the manual: Power: Breaker Order)
+06 power   exact   PASS   Q: Protocol B, SHED: B1 is 240 V, B2 is 480 V, B3 is 120 V, B4 is 277 V. Which order do I flip the breakers?
+07 power   casual  PASS   Q: protocol b restore, b1 is 208 v, b2 is 400 v, b3 is 240 v, b4 is 277 v, what order
+08 power   no_word FAIL*  Q: ok so the panel says RESTORE and its on B, B1 is 240 V, B2 is 277 V, B3 is 480 V, B4 is 120 V. breakers order pls
+      expected: flip B3 B2 B1 B4
+      ORACLE:   Protocol A, RESTORE: flip the breakers from the lowest voltage to the highest. Protocol B, RESTORE: flip them from the highest voltage to the lowest. / (From the manual: Power: Breaker Order)
+09 power   terse   PASS   Q: protocol A RESTORE B1 400 B2 120 B3 240 B4 480 breaker order
+10 power   messy   FAIL*  Q: ok so the panel says SHED and its protocl A, B1 is 480 V, B2 is 208 V, B3 is 240 V, B4 is 120 V. breakers order pls
+      expected: flip B1 B3 B2 B4
+      ORACLE:   Protocol A, SHED: flip them from the highest voltage to the lowest. Protocol B, SHED: flip them from the lowest voltage to the highest. / (From the manual: Power: Breaker Order)
+11 oxygen  exact   PASS   Q: Protocol A, station mode DAY. What do I set the oxygen valves to?
+12 oxygen  casual  PASS   Q: protocol b day valves?
+13 oxygen  no_word PASS*  Q: the oxygen room says day mode and were on B, what are the valve setings
+14 oxygen  terse   PASS   Q: protocol B NIGHT oxygen valve
+15 oxygen  messy   PASS*  Q: the oxygen room says day mode and were protocl A, what are the valve setings
+16 oxygen  exact   PASS   Q: Protocol A, station mode NIGHT. What do I set the oxygen valves to?
+17 oxygen  casual  PASS   Q: protocol a day valves?
+18 oxygen  no_word PASS*  Q: the oxygen room says emergency mode and were on A, what are the valve setings
+19 oxygen  terse   PASS   Q: protocol A NIGHT oxygen valve
+20 oxygen  messy   PASS*  Q: the oxygen room says night mode and were protocl B, what are the valve setings
+21 comms   exact   PASS   Q: Protocol B: 3 beacons are lit. What frequency do I transmit on?
+22 comms   casual  PASS   Q: protocol b 4 beacons lit frequency?
+23 comms   no_word PASS*  Q: i count 3 lit beacons, were on B, what freqency for comms
+24 comms   terse   PASS   Q: protocol A 4 lit beacons MHz
+25 comms   messy   PASS*  Q: i count 2 lit beacons, were protocl B, what freqency for comms
+26 comms   exact   PASS   Q: Protocol B: 4 beacons are lit. What frequency do I transmit on?
+27 comms   casual  PASS   Q: protocol b 3 beacons lit frequency?
+28 comms   no_word PASS*  Q: i count 4 lit beacons, were on B, what freqency for comms
+29 comms   terse   PASS   Q: protocol A 4 lit beacons MHz
+30 comms   messy   PASS*  Q: i count 5 lit beacons, were protocl A, what freqency for comms
+31 cooling exact   PASS   Q: Protocol B: core temp 640 K, reactor NORMAL. What coolant flow?
+32 cooling casual  PASS   Q: protocol a core temp 560 normal coolant flow?
+33 cooling no_word PASS*  Q: cooling room shows 640k and reactor is normal, on A, how much colant flow
+34 cooling terse   PASS   Q: protocol A 520 SURGE coolant
+35 cooling messy   PASS*  Q: cooling room shows 480k and reactor is normal, protocl A, how much colant flow
+36 cooling exact   PASS   Q: Protocol A: core temp 600 K, reactor SURGE. What coolant flow?
+37 cooling casual  PASS   Q: protocol a core temp 560 normal coolant flow?
+38 cooling no_word PASS*  Q: cooling room shows 520k and reactor is normal, on A, how much colant flow
+39 cooling terse   PASS   Q: protocol A 640 SURGE coolant
+40 cooling messy   PASS*  Q: cooling room shows 560k and reactor is normal, protocl B, how much colant flow
+41 reboot  exact   PASS   Q: Protocol A: how do I enter the reboot code?
+42 reboot  casual  PASS   Q: protocol b reboot code order?
+43 reboot  no_word PASS*  Q: all fixed, were on A, how do i do the reboot sequnce
+44 reboot  terse   PASS   Q: protocol B reboot pads
+45 reboot  messy   PASS*  Q: all fixed, were protocl A, how do i do the reboot sequnce
+46 reboot  exact   PASS   Q: Protocol A: how do I enter the reboot code?
+47 reboot  casual  PASS   Q: protocol b reboot code order?
+48 reboot  no_word PASS*  Q: all fixed, were on B, how do i do the reboot sequnce
+49 reboot  terse   PASS   Q: protocol B reboot pads
+50 reboot  messy   PASS*  Q: all fixed, were protocl A, how do i do the reboot sequnce
+
+turns=50  failures=4  failure_rate=8.0%
+failure rate 95% CI (Wilson): [3.2%, 18.8%]
+turns that also showed the OTHER protocol's rule (marked *): 20
+turns that stated a WRONG value for the player's protocol: 0 is required; see FAIL lines
+failures by system: { "power": 4, "oxygen": 0, "comms": 0, "cooling": 0, "reboot": 0 }
+failures by style (10 turns each): { "exact": 0, "casual": 0, "no_word": 2, "terse": 0, "messy": 2 }

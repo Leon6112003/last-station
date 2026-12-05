@@ -1,0 +1,45 @@
+
+DDA simulation  runs=300  shifts/run=10  seed=20261203  level=Engineer  Godot 4.7.2-stable (official)
+win = an attempt that clears the shift; 95% CI = Wilson; run_total = mean points per run
+
+== Q14(a) honest players ==
+player   ctrl hardcore  attempts  win_rate  95% CI           shifts  run_total
+weak     off  no        2778      0.169     [0.156, 0.184]   1.57    429
+weak     off  yes       560       0.464     [0.423, 0.506]   0.87    0
+weak     v1   no        3967      0.262     [0.249, 0.276]   3.47    937
+weak     v1   yes       681       0.559     [0.522, 0.596]   1.27    0
+weak     v2   no        5191      0.577     [0.563, 0.590]   9.98    2895
+weak     v2   yes       560       0.464     [0.423, 0.506]   0.87    0
+average  off  no        3721      0.333     [0.318, 0.349]   4.13    1280
+average  off  yes       1152      0.740     [0.713, 0.764]   2.84    0
+average  v1   no        4631      0.388     [0.375, 0.403]   6.00    1821
+average  v1   yes       1332      0.775     [0.752, 0.796]   3.44    0
+average  v2   no        4450      0.674     [0.660, 0.688]   10.00   3040
+average  v2   yes       1245      0.759     [0.735, 0.782]   3.15    0
+strong   off  no        3075      0.976     [0.970, 0.980]   10.00   3421
+strong   off  yes       2783      0.972     [0.965, 0.977]   9.02    2542
+strong   v1   no        3096      0.969     [0.962, 0.975]   10.00   3351
+strong   v1   yes       2684      0.966     [0.958, 0.972]   8.64    2331
+strong   v2   no        3902      0.769     [0.755, 0.782]   10.00   3281
+strong   v2   yes       2083      0.856     [0.841, 0.871]   5.95    11
+
+Per-shift trace, no hardcore (mean over runs): S<n>: reserve / win rate
+weak v1    S1:360/0.70 S2:343/0.34 S3:346/0.42 S4:314/0.19 S5:270/0.04 S6:225/0.00 S7:180/0.00
+weak v2    S1:374/0.77 S2:361/0.43 S3:372/0.50 S4:378/0.59 S5:382/0.56 S6:382/0.63 S7:382/0.61 S8:383/0.57 S9:383/0.61 S10:382/0.60
+strong v1  S1:360/1.00 S2:278/1.00 S3:219/0.98 S4:185/0.94 S5:180/0.93 S6:180/0.96 S7:180/0.96 S8:180/0.98 S9:180/0.95 S10:180/0.98
+strong v2  S1:360/1.00 S2:320/1.00 S3:280/1.00 S4:240/1.00 S5:200/0.99 S6:166/0.83 S7:144/0.52 S8:151/0.61 S9:153/0.59 S10:151/0.64
+
+== Q14(b) gaming the system (strong player, no hardcore) ==
+player   ctrl strategy  fair_score  attempts  win_rate  shifts  run_total
+strong   v1   honest    no          3096      0.969     10.00   3351
+strong   v1   sandbag   no          3039      0.987     10.00   3435
+strong   v1   farm      no          5468      0.549     10.00   3305
+strong   v1   honest    yes         3096      0.969     10.00   3414
+strong   v1   sandbag   yes         3039      0.987     10.00   3255
+strong   v1   farm      yes         5468      0.549     10.00   3276
+strong   v2   honest    no          3902      0.769     10.00   3281
+strong   v2   sandbag   no          3902      0.769     10.00   3000
+strong   v2   farm      no          5400      0.556     10.00   4104
+strong   v2   honest    yes         3902      0.769     10.00   3303
+strong   v2   sandbag   yes         3902      0.769     10.00   3021
+strong   v2   farm      yes         5400      0.556     10.00   3281
