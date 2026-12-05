@@ -157,7 +157,7 @@ Everything is drawn in code (no image files):
 - **Textures:** the walls are metal plating with dark seams and rivets, the floor is diamond tread plate and the ceiling is ribbed (`scripts/proc_textures.gd`). They are light grey and tint with each shift's colour theme, and they are mapped in world space, so every wall, long or short, has plates of the same size.
 - **Lamps:** every corridor light has a lamp housing under it.
 - **Props that say what a room is:** amber-lit cabinets in Power, banded gas tanks in Oxygen, server racks with rows of lights and a dish in Comms, and three glowing rings and two pipes round the reactor in Cooling (the rings turn cyan with the reactor when Cooling is repaired). Props stand along the side walls and never in front of a console or in a doorway.
-- **Cost:** measured on this Mac (Apple M3, real window, `tools/perf_probe.gd`): about 8 to 9 ms per frame in every view I tried, with up to about 440 draw calls in the busiest corridor view (500 meshes, 22 lights in the whole station). It has **not** been measured on a weaker laptop; if it is slow there, the first thing to do is merge the many plain boxes into fewer meshes.
+- **Cost:** measured on this Mac (Apple M3, real window, `tools/perf_probe.gd`): 8.4 to 12.5 ms per frame in five views (5 December 2026), with up to about 1,530 draw calls in the busiest corridor view (1,715 meshes, 31 lights in the whole station). It has **not** been measured on a weaker laptop; if it is slow there, the first thing to do is merge the many plain boxes into fewer meshes.
 
 ## Window and full screen
 
@@ -245,7 +245,7 @@ Others in `tools/` (all need a real window): `settings_shot.gd` (the Settings wi
 ## Known limitations
 
 - The local model (qwen2.5:1.5b) was tested headless with real questions, not by a person in the game window. It is used only for general questions, because it got puzzle rules wrong in testing (see `docs/TEST_REPORT.md` 2a). Its wording on general questions can still be off.
-- No Windows build or Windows run has been done; export templates were not installed here.
+- A Windows build was exported on the Mac (5 December 2026) but has not been run on a Windows computer.
 - Fog, wall display plates and the Main Menu / Manuals / ORACLE windows have not been checked by a person in a window.
 - Frame rate was not measured. Sound effects are simple generated tones (see below), and how they sound has not been judged by a person yet. One fixed station layout; only the puzzle values change.
 - Saved with Godot 4.7.2; older Godot 4 versions are untested.

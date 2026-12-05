@@ -30,12 +30,12 @@ cd LAST_STATION && godot --path .
 ## TESTED
 - **36 headless test files, 1392 checks, all passing** on the development Mac (Godot 4.7.2). They cover the puzzles and scoring, determinism, the retriever and the ORACLE injection boundary, the real main scene through whole shifts and menu round trips, layout at 1280x720, 1024x576 and 1920x1080, saving, settings and rebinding, and every feature added later.
 - **Rendered screenshots** of the station, menu, Settings, the reboot panel and the new rooms were reviewed (`tools/*.gd`), and several layout problems were found and fixed this way.
-- **Measured in a real window** on an Apple M3 (`tools/perf_probe.gd`): about 8 to 9 ms per frame in five views.
+- **Measured in a real window** on an Apple M3 (`tools/perf_probe.gd`): 8.4 to 12.5 ms per frame in five views (5 December 2026).
 - **Played by the project owner:** earlier versions throughout the project, and a ten-minute route covering the newest features, reported as fine.
 - **ORACLE with a real local model** (qwen2.5:1.5b via Ollama) was tested headless, with the problems found and the design change recorded in the test report.
 
 ## NOT VERIFIED
-- **No Windows build exists** (the export templates are not installed) and nothing was run on Windows.
+- **A Windows build was exported** on the Mac (5 December 2026), but nothing was run on Windows.
 - **Frame rate on a weaker laptop** is not measured.
 - **The local model after the manuals grew to 31 entries** was not re-run. The built-in manual mode needs no model and is tested.
 - **How it sounds:** audio was never judged by me (I cannot hear it). The project owner's feedback on the music was mixed, and the latest version was not rated separately.
@@ -46,7 +46,7 @@ cd LAST_STATION && godot --path .
 - One fixed station layout; only the puzzle values, protocol, hazards and theme change.
 - The in-world signs and the how-to-play text show the **default keys** even after rebinding (the help line, prompts and guidance follow the new keys).
 - The best score is a single number across all levels (the level multiplier keeps it comparable).
-- Many small boxes make up the station (up to about 440 draw calls in the busiest view). Fine on the development Mac, unknown on weak hardware.
+- Many small boxes make up the station (up to about 1,530 draw calls in the busiest view). Fine on the development Mac, unknown on weak hardware.
 - The ORACLE local model can word general answers badly; the exact manual text is always shown next to it.
 
 ## NEXT (max 3)

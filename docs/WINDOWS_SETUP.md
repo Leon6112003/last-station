@@ -1,6 +1,6 @@
 # LAST STATION: Windows Setup
 
-Status: these steps are written from Godot's documented behavior. They were **not run on a Windows machine**, and no Windows `.exe` has been built (the export templates were not installed on the development Mac). Treat them as a checklist, not a proof.
+Status: these steps are written from Godot's documented behavior. They were **not run on a Windows machine**. A Windows `.exe` was exported on the development Mac on 5 December 2026 (see `docs/TEST_REPORT.md`), but it has not been run on Windows. Treat them as a checklist, not a proof.
 
 ## A. Run from source (recommended)
 
