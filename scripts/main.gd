@@ -138,6 +138,8 @@ var _reserve_label: Label
 var _help_label: Label
 var _settings_layer: CanvasLayer
 var _settings_panel: SettingsPanel
+var _medals_button: Button   ## main menu, under Settings (hidden during the intro)
+var _perf_overlay: PerfOverlay   ## F3: frames per second and scene size
 var _par_label: Label
 var _caption_label: Label
 var _captions: Array[Dictionary] = []   # {text, until}: the sound captions on screen
@@ -217,6 +219,8 @@ func _ready() -> void:
 	oracle.set_client(ollama)
 
 	_build_hud()
+	_perf_overlay = PerfOverlay.create()
+	add_child(_perf_overlay)
 	_build_pause_overlay()
 	_build_panel_layer()
 	_build_menu()
@@ -447,6 +451,8 @@ func _clock(seconds: int) -> String:
 
 
 func _process(delta: float) -> void:
+	if _medals_button != null and _menu_screen != null:
+		_medals_button.visible = not _menu_screen.is_intro_active()
 	# While waking up in bed, the player's eyelids drive the black overlay.
 	if is_instance_valid(_player) and _player.waking:
 		_fade.color.a = _player.wake_blink
@@ -469,6 +475,10 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F3:
+		_perf_overlay.toggle()   # fixed key, not rebindable; works on every screen
+		get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed("pause_game") and _settings_panel != null:
 		_close_settings()   # (a key being rebound is handled by the panel first, and Esc cancels it)
 		get_viewport().set_input_as_handled()
@@ -659,6 +669,7 @@ func _notification(what: int) -> void:
 func _set_level(level: int) -> void:
 	Rules.level = clampi(level, Rules.LEVEL_ROOKIE, Rules.LEVEL_SURVIVOR)
 	save.set_difficulty(Rules.level)
+	_refresh_best_label()
 
 
 ## A modifier switched on or off on the menu: used from the next Play (not saved).
@@ -694,16 +705,24 @@ func _go_to_menu() -> void:
 	_pause_overlay.visible = false
 	_hud_layer.visible = false
 	gm.enter_menu()
-	var best_parts: Array[String] = []
-	if save.best_score > 0:
-		best_parts.append("Best shift score: %d" % save.best_score)
-	if save.best_run > 0:
-		best_parts.append("Best run: %d" % save.best_run)
-	_menu_best_label.text = "   ·   ".join(best_parts)
+	_refresh_best_label()
 	_menu_screen.set_level(Rules.level)
 	_menu_screen.set_modifiers(Rules.mods)
 	_menu_layer.visible = true
 	_refresh_input_state()
+
+
+## The menu's best-score line: this level's bests (each level keeps its own).
+func _refresh_best_label() -> void:
+	if _menu_best_label == null:
+		return
+	var best := save.best_for_level(Rules.level)
+	var parts: Array[String] = []
+	if int(best["score"]) > 0:
+		parts.append("Best shift score: %d" % best["score"])
+	if int(best["run"]) > 0:
+		parts.append("Best run: %d" % best["run"])
+	_menu_best_label.text = "   ·   ".join(parts)
 
 
 func _free_world() -> void:
@@ -1023,6 +1042,33 @@ func _build_menu() -> void:
 	_menu_screen.settings_requested.connect(_open_settings)
 	_menu_layer.add_child(_menu_screen)
 	_menu_best_label = _menu_screen.best_label
+	# The Medals button lives here, not inside MenuScreen, so the menu's own layout is untouched.
+	_medals_button = Button.new()
+	_medals_button.text = "Medals"
+	_medals_button.add_theme_font_size_override("font_size", 18)
+	_medals_button.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_medals_button.offset_left = -150
+	_medals_button.offset_right = -20
+	_medals_button.offset_top = 64
+	_medals_button.offset_bottom = 104
+	_medals_button.pressed.connect(_show_achievements)
+	_menu_layer.add_child(_medals_button)
+
+
+## The medals window (from the menu). Reading it changes nothing.
+func _show_achievements() -> void:
+	_show_modal("MEDALS  (%d/%d)" % [_medal_count(), Achievements.count()], Rules.COLOR_GOLD,
+		Achievements.describe(save.achievements), [
+		{"label": "Back", "action": _close_modal},
+	], true)
+
+
+func _medal_count() -> int:
+	var n := 0
+	for i in Achievements.count():
+		if save.achievements & (1 << i) != 0:
+			n += 1
+	return n
 
 
 func _show_how_to_play(first_time: bool) -> void:
@@ -1586,6 +1632,9 @@ func _on_shift_won(result: Dictionary) -> void:
 	var is_new_best := save.record_score(result["final"])
 	var is_new_run_best := save.record_run(result["run_total"])
 	var best_line := "Best shift score: %d%s" % [save.best_score, "   NEW BEST!" if is_new_best else ""]
+	var medal_line := ""
+	for i in save.unlock_achievements(Achievements.earned(result, save.logs_read_count(), Rules.level)):
+		medal_line += "\nMEDAL UNLOCKED: %s" % Achievements.LIST[i]["name"]
 	var run_line := "Run total after shift %d: %d     Best run: %d%s" % [
 		result["run_number"], result["run_total"], save.best_run, "   NEW BEST!" if is_new_run_best else ""]
 	var speed_line := ""
@@ -1596,6 +1645,7 @@ func _on_shift_won(result: Dictionary) -> void:
 		result["base"], result["time_bonus"], result["retry_penalty"],
 		speed_line, Rules.level_name(), (" + " + Rules.mods_text()) if Rules.mods != 0 else "", result["multiplier"],
 		result["final"], best_line, run_line, result["next_reserve"], result["seed"]]
+	body += medal_line
 	# The adaptation goes first: it is what the player most wants to know about the next shift.
 	var adaptation: Dictionary = result["adaptation"]
 	if adaptation["enabled"]:

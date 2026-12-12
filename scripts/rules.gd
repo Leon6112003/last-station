@@ -200,6 +200,10 @@ const MOD_BLURBS := {
 	4: "A par time to beat, with a bonus for beating it.",
 }
 const MOD_SCORE := {1: 1.15, 2: 1.25, 4: 1.0}
+# --- Achievements and the performance overlay (read-only extras; no rule uses them) ---
+const ACH_MARATHON_SHIFT := 5          # the Marathon medal: clear this shift of one run
+const PERF_OVERLAY_LAYER := 30         # above modals (20), so F3 shows everywhere
+const PERF_REFRESH_SECONDS := 0.5
 const MODS_ALL := 7
 const SPEED_PAR_FRACTION := 0.5      # par = this share of the shift's starting reserve
 const SPEED_BONUS_FLAT := 100        # for finishing within par...

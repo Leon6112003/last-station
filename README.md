@@ -116,6 +116,14 @@ Three optional extras on the main menu, under the levels. They can be combined, 
 
 Modifiers multiply with the level's score multiplier (for example Survivor with Hardcore is x1.4 x 1.25). The numbers live in `scripts/rules.gd` and the manuals have a "Modifiers" entry kept in sync by `tests/test_kb_sync.gd`. They are estimates and have not been tuned by play.
 
+## Medals, per-level bests and the F3 overlay
+
+Three small read-only extras. None of them changes a score, a penalty or a puzzle.
+
+- **Per-level best scores.** Rookie, Engineer and Survivor each keep their own best shift score and best run; the main menu shows the ones for the level you have selected. Like the overall bests, they are forgotten when you quit the game (see "How to play"). Older save files still load.
+- **Medals.** The **Medals** button on the main menu (under Settings) lists six medals: Flawless (no mistakes, retries or hints), Silent Shift (no ORACLE questions or hints), Swift Hands (used at most half the reserve), Archivist (every crew log read), Marathon (clear shift 5 of a run) and Survivor Clear. They are checked when a shift is cleared, shown on the results screen when unlocked, and, unlike the bests, are kept between launches. Logic: `scripts/achievements.gd`.
+- **F3 overlay.** Press **F3** on any screen to show frames per second, frame time, draw calls and node count in the bottom right corner (off at every launch; the key is fixed and not rebindable). Use it to measure frame rate on a weaker computer. Logic: `scripts/perf_overlay.gd`.
+
 ## The Cryo Bay (optional story)
 
 West of the crew quarters, on the way to the reboot terminal at the far west end, an open door leads to the **Cryo Bay**: six pods with the sleeping crew (their name plates are on the pods) and four terminals, **CREW LOG 1 to 4**, that tell what happened to the station. The pods glow red while the station is broken and turn cyan as you repair it. Press **E** at a terminal to read a log; like the manuals it pauses the game, so reading costs no reserve. The logs are story only: no rule, score or puzzle answer, and nothing in the room changes the game. Which logs you have read is remembered in the save file. It is on the way to the reboot terminal, so you pass its door when you finish; stepping in to read a log costs only a few seconds of walking.
@@ -203,7 +211,7 @@ Everything is created in code from one tiny scene. Retrieval is plain keyword sc
 ```
 ./tests/run_all.sh        # needs `godot` on PATH
 ```
-36 headless test files, 1392 checks, all passing at the time of writing (see `docs/TEST_REPORT.md`). A few tests print an ERROR/WARNING on purpose.
+37 headless test files, 1416 checks, all passing at the time of writing (see `docs/TEST_REPORT.md`). A few tests print an ERROR/WARNING on purpose.
 
 ## Changes since the original spec
 
