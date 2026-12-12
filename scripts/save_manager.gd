@@ -28,6 +28,14 @@ var achievements: int = 0            # a bit for each medal unlocked (see Achiev
 # best across all levels, so older saves and screens keep working.
 var best_score_by_level: Array[int] = [0, 0, 0]
 var best_run_by_level: Array[int] = [0, 0, 0]
+var keep_scores: bool = false        # keep the best scores between launches (off: they are forgotten on quit)
+# Lifetime totals and the last shifts cleared, for the stats screen (they are kept between launches).
+var stats_shifts: int = 0
+var stats_mistakes: int = 0
+var stats_retries: int = 0
+var stats_hints: int = 0
+var stats_reserve_left: int = 0
+var history: Array[Dictionary] = []   # newest last: {level, shift, score, left, mistakes}
 
 
 func _init(save_path: String = "user://last_station.cfg") -> void:
@@ -47,6 +55,13 @@ func load_data() -> void:
 	for i in best_score_by_level.size():
 		best_score_by_level[i] = maxi(0, int(config.get_value(SECTION, "best_score_L%d" % i, 0)))
 		best_run_by_level[i] = maxi(0, int(config.get_value(SECTION, "best_run_L%d" % i, 0)))
+	keep_scores = bool(config.get_value(SECTION, "keep_scores", false))
+	stats_shifts = maxi(0, int(config.get_value(SECTION, "stats_shifts", 0)))
+	stats_mistakes = maxi(0, int(config.get_value(SECTION, "stats_mistakes", 0)))
+	stats_retries = maxi(0, int(config.get_value(SECTION, "stats_retries", 0)))
+	stats_hints = maxi(0, int(config.get_value(SECTION, "stats_hints", 0)))
+	stats_reserve_left = maxi(0, int(config.get_value(SECTION, "stats_reserve_left", 0)))
+	history = _clean_history(config.get_value(SECTION, "history", []))
 	music_volume = clampf(float(config.get_value(SECTION, "music_volume", 1.0)), 0.0, 1.0)
 	sfx_volume = clampf(float(config.get_value(SECTION, "sfx_volume", 1.0)), 0.0, 1.0)
 	mouse_sens = clampf(float(config.get_value(SECTION, "mouse_sens", 1.0)), SENS_MIN, SENS_MAX)
@@ -80,6 +95,13 @@ func save_data() -> bool:
 		config.set_value(SECTION, "key_" + String(action), int(bindings[action]))
 	config.set_value(SECTION, "logs_read", logs_read)
 	config.set_value(SECTION, "achievements", achievements)
+	config.set_value(SECTION, "keep_scores", keep_scores)
+	config.set_value(SECTION, "stats_shifts", stats_shifts)
+	config.set_value(SECTION, "stats_mistakes", stats_mistakes)
+	config.set_value(SECTION, "stats_retries", stats_retries)
+	config.set_value(SECTION, "stats_hints", stats_hints)
+	config.set_value(SECTION, "stats_reserve_left", stats_reserve_left)
+	config.set_value(SECTION, "history", history)
 	for i in best_score_by_level.size():
 		config.set_value(SECTION, "best_score_L%d" % i, best_score_by_level[i])
 		config.set_value(SECTION, "best_run_L%d" % i, best_run_by_level[i])
@@ -197,3 +219,53 @@ func unlock_achievements(indexes: Array[int]) -> Array[int]:
 	if not fresh.is_empty():
 		save_data()
 	return fresh
+
+
+## Adds one cleared shift to the lifetime totals and the history (the last Rules.HISTORY_MAX).
+func record_shift(result: Dictionary, level: int = Rules.level) -> void:
+	stats_shifts += 1
+	stats_mistakes += maxi(0, int(result.get("mistakes", 0)))
+	stats_retries += maxi(0, int(result.get("retries", 0)))
+	stats_hints += maxi(0, int(result.get("hints", 0)))
+	stats_reserve_left += maxi(0, int(result.get("reserve_remaining", 0)))
+	history.append({
+		"level": clampi(level, Rules.LEVEL_ROOKIE, Rules.LEVEL_SURVIVOR),
+		"shift": maxi(1, int(result.get("run_number", 1))),
+		"score": maxi(0, int(result.get("final", 0))),
+		"left": maxi(0, int(result.get("reserve_remaining", 0))),
+		"mistakes": maxi(0, int(result.get("mistakes", 0))),
+	})
+	while history.size() > Rules.HISTORY_MAX:
+		history.remove_at(0)
+	save_data()
+
+
+## Forgets the lifetime totals and the history (the Stats window's Reset button).
+func clear_stats() -> void:
+	stats_shifts = 0
+	stats_mistakes = 0
+	stats_retries = 0
+	stats_hints = 0
+	stats_reserve_left = 0
+	history = []
+	save_data()
+
+
+## A saved history can be edited or damaged: keep only well-formed entries, at most HISTORY_MAX.
+static func _clean_history(raw: Variant) -> Array[Dictionary]:
+	var clean: Array[Dictionary] = []
+	if typeof(raw) != TYPE_ARRAY:
+		return clean
+	for entry in raw:
+		if typeof(entry) != TYPE_DICTIONARY:
+			continue
+		clean.append({
+			"level": clampi(int(entry.get("level", 1)), Rules.LEVEL_ROOKIE, Rules.LEVEL_SURVIVOR),
+			"shift": maxi(1, int(entry.get("shift", 1))),
+			"score": maxi(0, int(entry.get("score", 0))),
+			"left": maxi(0, int(entry.get("left", 0))),
+			"mistakes": maxi(0, int(entry.get("mistakes", 0))),
+		})
+	while clean.size() > Rules.HISTORY_MAX:
+		clean.remove_at(0)
+	return clean

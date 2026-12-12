@@ -138,6 +138,7 @@ var _reserve_label: Label
 var _help_label: Label
 var _settings_layer: CanvasLayer
 var _settings_panel: SettingsPanel
+var _stats_button: Button    ## main menu, under Medals
 var _medals_button: Button   ## main menu, under Settings (hidden during the intro)
 var _perf_overlay: PerfOverlay   ## F3: frames per second and scene size
 var _par_label: Label
@@ -453,6 +454,7 @@ func _clock(seconds: int) -> String:
 func _process(delta: float) -> void:
 	if _medals_button != null and _menu_screen != null:
 		_medals_button.visible = not _menu_screen.is_intro_active()
+		_stats_button.visible = _medals_button.visible
 	# While waking up in bed, the player's eyelids drive the black overlay.
 	if is_instance_valid(_player) and _player.waking:
 		_fade.color.a = _player.wake_blink
@@ -656,7 +658,7 @@ func _quit_game() -> void:
 
 
 func _forget_scores() -> void:
-	if clear_scores_on_quit and save != null:
+	if clear_scores_on_quit and save != null and not save.keep_scores:
 		save.clear_scores()
 
 
@@ -1053,12 +1055,32 @@ func _build_menu() -> void:
 	_medals_button.offset_bottom = 104
 	_medals_button.pressed.connect(_show_achievements)
 	_menu_layer.add_child(_medals_button)
+	_stats_button = Button.new()
+	_stats_button.text = "Stats"
+	_stats_button.add_theme_font_size_override("font_size", 18)
+	_stats_button.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_stats_button.offset_left = -150
+	_stats_button.offset_right = -20
+	_stats_button.offset_top = 112
+	_stats_button.offset_bottom = 152
+	_stats_button.pressed.connect(_show_stats)
+	_menu_layer.add_child(_stats_button)
 
 
 ## The medals window (from the menu). Reading it changes nothing.
 func _show_achievements() -> void:
 	_show_modal("MEDALS  (%d/%d)" % [_medal_count(), Achievements.count()], Rules.COLOR_GOLD,
 		Achievements.describe(save.achievements), [
+		{"label": "Back", "action": _close_modal},
+	], true)
+
+
+## The stats window (from the menu): lifetime totals and the last shifts. Display only.
+func _show_stats() -> void:
+	_show_modal("STATS", Rules.COLOR_CYAN, RunStats.describe(save), [
+		{"label": "Reset stats", "action": func() -> void:
+			save.clear_stats()
+			_show_stats()},
 		{"label": "Back", "action": _close_modal},
 	], true)
 
@@ -1629,11 +1651,12 @@ func _on_mistake_made(system_id: String, penalty_seconds: int) -> void:
 
 func _on_shift_won(result: Dictionary) -> void:
 	sound.play("win")
+	save.record_shift(result, Rules.level)
 	var is_new_best := save.record_score(result["final"])
 	var is_new_run_best := save.record_run(result["run_total"])
 	var best_line := "Best shift score: %d%s" % [save.best_score, "   NEW BEST!" if is_new_best else ""]
 	var medal_line := ""
-	for i in save.unlock_achievements(Achievements.earned(result, save.logs_read_count(), Rules.level)):
+	for i in save.unlock_achievements(Achievements.earned(result, save.logs_read_count(), Rules.level, Rules.mods)):
 		medal_line += "\nMEDAL UNLOCKED: %s" % Achievements.LIST[i]["name"]
 	var run_line := "Run total after shift %d: %d     Best run: %d%s" % [
 		result["run_number"], result["run_total"], save.best_run, "   NEW BEST!" if is_new_run_best else ""]

@@ -11,6 +11,10 @@ const LIST: Array[Dictionary] = [
 	{"id": "archivist", "name": "Archivist", "text": "Read every crew log in the Cryo Bay (then clear a shift)."},
 	{"id": "marathon", "name": "Marathon", "text": "Clear shift %d of one run." % Rules.ACH_MARATHON_SHIFT},
 	{"id": "survivor", "name": "Survivor Clear", "text": "Clear a shift on the Survivor level."},
+	{"id": "clean_air", "name": "Clean Air", "text": "Clear a shift without losing any reserve to gas, sparks or gravity."},
+	{"id": "close_call", "name": "Close Call", "text": "Clear a shift with less than %d seconds of reserve left." % Rules.ACH_CLOSE_CALL_SECONDS},
+	{"id": "hardcore", "name": "Hardcore Clear", "text": "Clear a shift with the Hardcore extra switched on."},
+	{"id": "speedrun", "name": "Speedrun Clear", "text": "Clear a shift under par with the Speedrun extra switched on."},
 ]
 
 
@@ -24,7 +28,7 @@ static func all_mask() -> int:
 
 ## The indexes of the medals earned by one cleared shift. `result` is the dictionary the game
 ## manager builds when a shift is won; `logs_read` is how many crew logs the player has read.
-static func earned(result: Dictionary, logs_read: int, level: int) -> Array[int]:
+static func earned(result: Dictionary, logs_read: int, level: int, mods: int = 0) -> Array[int]:
 	var mistakes := int(result.get("mistakes", 0))
 	var retries := int(result.get("retries", 0))
 	var hints := int(result.get("hints", 0))
@@ -45,6 +49,15 @@ static func earned(result: Dictionary, logs_read: int, level: int) -> Array[int]
 		got.append(_index("marathon"))
 	if level == Rules.LEVEL_SURVIVOR:
 		got.append(_index("survivor"))
+	# Only judged when the result carries the number (an older or partial result never earns these).
+	if result.has("hazard_seconds") and float(result["hazard_seconds"]) <= 0.0:
+		got.append(_index("clean_air"))
+	if result.has("reserve_remaining") and float(result["reserve_remaining"]) < float(Rules.ACH_CLOSE_CALL_SECONDS):
+		got.append(_index("close_call"))
+	if mods & Rules.MOD_HARDCORE != 0:
+		got.append(_index("hardcore"))
+	if mods & Rules.MOD_SPEEDRUN != 0 and par > 0.0 and spent <= par:
+		got.append(_index("speedrun"))
 	return got
 
 

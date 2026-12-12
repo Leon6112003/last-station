@@ -22,7 +22,7 @@ A route that shows the whole project without depending on luck. Start from the m
 - **Rule-based, not machine learning.** Difficulty, hazards and ORACLE's retrieval are plain code and keyword scoring. Say this plainly.
 - **Offline.** No accounts, analytics or online services. The optional local model runs on your own computer.
 - **The AI cannot change the game.** ORACLE only displays text; the security boundary is in code and is tested with injection strings.
-- **Tested.** 37 test files and 1416 automated checks; the test report says what was and was not verified, including that the Windows build was exported but not run on Windows.
+- **Tested.** 38 test files and 1448 automated checks; the test report says what was and was not verified, including that the Windows build was exported but not run on Windows.
 
 ## If something goes wrong
 - A window does not open or controls stop working: press Esc twice (pause and resume) to recapture the mouse.

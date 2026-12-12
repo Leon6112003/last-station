@@ -202,6 +202,8 @@ const MOD_BLURBS := {
 const MOD_SCORE := {1: 1.15, 2: 1.25, 4: 1.0}
 # --- Achievements and the performance overlay (read-only extras; no rule uses them) ---
 const ACH_MARATHON_SHIFT := 5          # the Marathon medal: clear this shift of one run
+const ACH_CLOSE_CALL_SECONDS := 15     # the Close Call medal: cleared with less reserve than this left
+const HISTORY_MAX := 10                # shifts kept in the stats screen
 const PERF_OVERLAY_LAYER := 30         # above modals (20), so F3 shows everywhere
 const PERF_REFRESH_SECONDS := 0.5
 const MODS_ALL := 7

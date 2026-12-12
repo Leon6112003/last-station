@@ -262,6 +262,7 @@ func try_reboot() -> bool:
 	result["run_total"] = run_score
 	result["hints"] = hints_used
 	result["oracle_questions"] = oracle_questions
+	result["hazard_seconds"] = hazard_seconds
 	var adaptation := AdaptiveDifficulty.evaluate(spent, float(Rules.reserve_for_shift(run_number)), mistakes, retry_count, previous_ratio, adapt_steps, Rules.adaptive)
 	pending_adapt = int(adaptation["steps"])
 	previous_ratio = float(adaptation["ratio"])

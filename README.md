@@ -116,13 +116,18 @@ Three optional extras on the main menu, under the levels. They can be combined, 
 
 Modifiers multiply with the level's score multiplier (for example Survivor with Hardcore is x1.4 x 1.25). The numbers live in `scripts/rules.gd` and the manuals have a "Modifiers" entry kept in sync by `tests/test_kb_sync.gd`. They are estimates and have not been tuned by play.
 
-## Medals, per-level bests and the F3 overlay
+## Medals, per-level bests, stats and the F3 overlay
 
 Three small read-only extras. None of them changes a score, a penalty or a puzzle.
 
 - **Per-level best scores.** Rookie, Engineer and Survivor each keep their own best shift score and best run; the main menu shows the ones for the level you have selected. Like the overall bests, they are forgotten when you quit the game (see "How to play"). Older save files still load.
-- **Medals.** The **Medals** button on the main menu (under Settings) lists six medals: Flawless (no mistakes, retries or hints), Silent Shift (no ORACLE questions or hints), Swift Hands (used at most half the reserve), Archivist (every crew log read), Marathon (clear shift 5 of a run) and Survivor Clear. They are checked when a shift is cleared, shown on the results screen when unlocked, and, unlike the bests, are kept between launches. Logic: `scripts/achievements.gd`.
+- **Medals.** The **Medals** button on the main menu (under Settings) lists ten medals: Flawless (no mistakes, retries or hints), Silent Shift (no ORACLE questions or hints), Swift Hands (used at most half the reserve), Archivist (every crew log read), Marathon (clear shift 5 of a run), Survivor Clear, Clean Air (no reserve lost to hazards), Close Call (under 15 s left), Hardcore Clear and Speedrun Clear (under par). They are checked when a shift is cleared, shown on the results screen when unlocked, and, unlike the bests, are kept between launches. Logic: `scripts/achievements.gd`.
 - **F3 overlay.** Press **F3** on any screen to show frames per second, frame time, draw calls and node count in the bottom right corner (off at every launch; the key is fixed and not rebindable). Use it to measure frame rate on a weaker computer. Logic: `scripts/perf_overlay.gd`.
+
+### Stats and keeping your scores
+
+- **Stats** (main menu, under Medals): shifts cleared, mistakes (and per shift), retries, hints, average reserve left, and your last 10 cleared shifts, newest first. The totals are kept between launches; **Reset stats** clears them. Display only; nothing here changes a score. Logic: `scripts/run_stats.gd`.
+- **Keep my best scores when I quit** (Settings, Gameplay, off by default): by default the best scores are forgotten on quit, as before. Switch this on and they are kept.
 
 ## The Cryo Bay (optional story)
 
@@ -211,7 +216,7 @@ Everything is created in code from one tiny scene. Retrieval is plain keyword sc
 ```
 ./tests/run_all.sh        # needs `godot` on PATH
 ```
-37 headless test files, 1416 checks, all passing at the time of writing (see `docs/TEST_REPORT.md`). A few tests print an ERROR/WARNING on purpose.
+38 headless test files, 1448 checks, all passing at the time of writing (see `docs/TEST_REPORT.md`). A few tests print an ERROR/WARNING on purpose.
 
 ## Changes since the original spec
 

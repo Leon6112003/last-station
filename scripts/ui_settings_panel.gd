@@ -65,6 +65,7 @@ func _build() -> void:
 
 	column.add_child(_section("GAMEPLAY"))
 	column.add_child(_check("Adaptive difficulty (the next shift gets harder or easier depending on how you did)", _save.adaptive, _on_adaptive))
+	column.add_child(_check("Keep my best scores when I quit (off: they are forgotten, as on a fresh start)", _save.keep_scores, _on_keep_scores))
 	column.add_child(_section("ACCESSIBILITY"))
 	column.add_child(_check("Colour-blind cues (a word beside each red / cyan signal)", _save.cues, _on_cues))
 	column.add_child(_check("Sound captions (a line of text when an alarm or hazard sounds)", _save.captions, _on_captions))
@@ -174,6 +175,12 @@ func _on_cues(on: bool) -> void:
 
 func _on_adaptive(on: bool) -> void:
 	_save.adaptive = on
+	_save.save_settings()
+	changed.emit()
+
+
+func _on_keep_scores(on: bool) -> void:
+	_save.keep_scores = on
 	_save.save_settings()
 	changed.emit()
 
