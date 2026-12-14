@@ -8,7 +8,7 @@ Built as a two-day-scope prototype. Specification: `AGENTS.md` and `REQUIREMENTS
 
 1. Install Godot 4 (Standard edition). Developed and tested with **4.7.2.stable** on macOS.
 2. Open Godot, **Import** `project.godot`, press **F5**.
-3. Windows build and export steps: `docs/WINDOWS_SETUP.md` (not verified on Windows; no `.exe` has been built).
+3. Windows build and export steps: `docs/WINDOWS_SETUP.md` (an `.exe` was exported on the Mac on 5 December 2026 but has not been run on Windows).
 
 ## Purpose
 
@@ -194,7 +194,7 @@ Press **H** and ask, for example, "How do I fix the power breakers?". It shows t
 - **Other questions** (scoring, what to do next, controls, retrying): *Basic Manual Mode* shows the matching manual answer (no setup needed). Say "hello" or "help" for topics, or "I am stuck" for first steps.
 - **Optional:** with a local model through Ollama, those general questions can get a short written answer (header *Local AI*), checked by code guards. See `docs/OFFLINE_AI_SETUP.md`. Everything stays on your computer.
 - **You can speak to ORACLE (optional).** Hold **Hold to speak** in the ORACLE window, ask, and let go: the question is turned into text offline by whisper.cpp and handled exactly like a typed one (same checks and cost). It needs a one-time install of whisper.cpp and a small model; see `docs/OFFLINE_AI_SETUP.md`. Without them the button is greyed out. This goes beyond the original scope, which left voice out.
-- **ORACLE speaks.** Each answer and hint is also read aloud with your computer's own text-to-speech voice (offline, nothing to install on macOS or Windows; Linux needs speech-dispatcher). Only the answer is spoken, not the manual excerpts; units are said in words ("480 volts") and source ids are skipped. It follows the effects volume, stays silent when sound is muted (N), stops when you close ORACLE or ask again, and can be switched off in **Settings → Audio**. It is speech output only: you still type your questions (voice input is out of scope). The spoken text cannot change the game.
+- **ORACLE speaks.** Each answer and hint is also read aloud with your computer's own text-to-speech voice (offline, nothing to install on macOS or Windows; Linux needs speech-dispatcher). Only the answer is spoken, not the manual excerpts; units are said in words ("480 volts") and source ids are skipped. It follows the effects volume, stays silent when sound is muted (N), stops when you close ORACLE or ask again, and can be switched off in **Settings → Audio**. It is speech output only: you can type your questions, or speak them if whisper.cpp is set up (see above). The spoken text cannot change the game.
 
 ## How it is built
 
@@ -260,7 +260,7 @@ Others in `tools/` (all need a real window): `settings_shot.gd` (the Settings wi
 - The local model (qwen2.5:1.5b) was tested headless with real questions, not by a person in the game window. It is used only for general questions, because it got puzzle rules wrong in testing (see `docs/TEST_REPORT.md` 2a). Its wording on general questions can still be off.
 - A Windows build was exported on the Mac (5 December 2026) but has not been run on a Windows computer.
 - Fog, wall display plates and the Main Menu / Manuals / ORACLE windows have not been checked by a person in a window.
-- Frame rate was not measured. Sound effects are simple generated tones (see below), and how they sound has not been judged by a person yet. One fixed station layout; only the puzzle values change.
+- Frame rate was measured only on the development Mac (Apple M3, 8.4 to 12.5 ms per frame); it is not measured on a weaker laptop or on Windows. Sound effects are simple generated tones (see below), and how they sound has not been judged by a person yet. One fixed station layout; only the puzzle values change.
 - Saved with Godot 4.7.2; older Godot 4 versions are untested.
 - Voice questions were tested end to end only on the development Mac (with a recorded sample, see `docs/TEST_REPORT.md`); Windows is untested.
 - ORACLE's voice was heard on the development Mac (the macOS voice "Samantha"); Windows and Linux voices are untested.

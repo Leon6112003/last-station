@@ -1,6 +1,6 @@
 # LAST STATION: Test Report
 
-Date: 2026-11-11 · Godot 4.7.2.stable (official) · macOS (Apple silicon) · renderer: GL Compatibility · Ollama app 0.40.16 with qwen2.5:1.5b
+Date: 2026-11-11 (tests re-run 2026-12-15: 38 files, 1448 checks, all pass; later sections record dated entries up to 5 December 2026) · Godot 4.7.2.stable (official) · macOS (Apple silicon) · renderer: GL Compatibility · Ollama app 0.40.16 with qwen2.5:1.5b
 
 Labels: **PASS** = run and observed to pass · **FAIL** = run and failed · **NOT RUN** = not done, with the reason.
 Nothing here is claimed unless it was actually run.
@@ -120,7 +120,7 @@ Remaining weakness: the model's wording on general questions can still be slight
 | Windows `.exe` export | **PASS (export only)** | 5 December 2026: exported on the Mac with the official Godot 4.7.2 export templates (checksum checked) using the "Windows Desktop" preset: `LastStation.exe` (x86_64, 109 MB) and `LastStation.pck` (4.1 MB), no export errors; the pck contains `data/game_knowledge.json`, the astronaut model and the textures |
 | Windows `.exe` runs on Windows | **NOT RUN** | no Windows computer was available |
 | Running on Windows | **NOT RUN** | no Windows machine available |
-| Exported build can read `game_knowledge.json` | NOT RUN | the include filter `data/*.json` is set, but no export was produced to confirm it |
+| Exported build can read `game_knowledge.json` | PARTLY | the 5 December export's `.pck` contains `data/game_knowledge.json` (include filter `data/*.json`); the exported game was not run, so reading it at runtime is NOT RUN |
 
 ## 4. Known limitations
 

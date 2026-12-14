@@ -10,7 +10,7 @@ Format from `AGENTS.md` section 8. Everything here is something that was actuall
 - A final **reboot code** (a different kind of puzzle): a pad sequence is flashed and you repeat it, in the same order on protocol A and in reverse on B.
 - Oxygen **reserve** countdown, mistakes and penalties, win and fail, hold-R retry (the puzzle values are re-rolled), results screen, Next Shift (a new seed, less reserve), run total and best scores saved.
 - Corridor hazards: gas vents, a zero-gravity zone with a wall switch on its entry side (a second zone from shift 3), and gas leaks at the Oxygen and (in a SURGE) Cooling consoles. They grow harsher each shift, and repairing a system switches off the hazard it was feeding.
-- **ORACLE**, an offline help assistant: keyword retrieval over 30 written manual entries, exact answers in code for rules and numbers, an optional local model (Ollama) for general questions, and the exact manual text always shown. **The AI never changes the game** (the boundary is in code, with injection tests). It is rule-based retrieval, not machine learning.
+- **ORACLE**, an offline help assistant: keyword retrieval over 31 written manual entries, exact answers in code for rules and numbers, an optional local model (Ollama) for general questions, and the exact manual text always shown. **The AI never changes the game** (the boundary is in code, with injection tests). It is rule-based retrieval, not machine learning.
 
 **Extras**
 - **Adaptive difficulty:** a fixed, rule-based rule (not machine learning) makes the next shift harder, easier or the same from how the last one went (reserve used, mistakes, retries), shown on the results screen and switchable in Settings.
@@ -50,6 +50,6 @@ cd LAST_STATION && godot --path .
 - The ORACLE local model can word general answers badly; the exact manual text is always shown next to it.
 
 ## NEXT (max 3)
-1. Export and test a Windows build, and measure frame rate on a weaker machine.
+1. Run the exported Windows build on a Windows PC (confirm it reads `game_knowledge.json`), and measure frame rate on a weaker machine.
 2. Play-test with several people and tune the level, hazard and modifier numbers.
 3. Merge the many plain boxes into fewer meshes if performance needs it.
