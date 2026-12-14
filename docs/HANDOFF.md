@@ -15,6 +15,7 @@ Format from `AGENTS.md` section 8. Everything here is something that was actuall
 **Extras**
 - **Adaptive difficulty:** a fixed, rule-based rule (not machine learning) makes the next shift harder, easier or the same from how the last one went (reserve used, mistakes, retries), shown on the results screen and switchable in Settings.
 - Three levels (Rookie, Engineer, Survivor) and three optional modifiers (Blackout, Hardcore, Speedrun) with score multipliers.
+- **Low graphics** setting (no MSAA or glow, 75% render size) for slower Windows laptops; unmeasured.
 - Settings: separate music and effects volume, mouse speed, rebindable keys, colour-blind cues (a cross or tick, words by the gas lamps) and sound captions (also shown when sound is muted).
 - Generated sound effects and a two-layer theme song that gets more tense with danger (no audio files), a wake-up-in-bed opening, an astronaut character with a front view, an optional Cryo Bay with four story logs, and a textured station with props.
 
@@ -28,7 +29,7 @@ cd LAST_STATION && godot --path .
 - Everything works offline. ORACLE's local model is optional: see `docs/OFFLINE_AI_SETUP.md`. Windows steps: `docs/WINDOWS_SETUP.md`.
 
 ## TESTED
-- **38 headless test files, 1448 checks, all passing** on the development Mac (Godot 4.7.2). They cover the puzzles and scoring, determinism, the retriever and the ORACLE injection boundary, the real main scene through whole shifts and menu round trips, layout at 1280x720, 1024x576 and 1920x1080, saving, settings and rebinding, and every feature added later.
+- **39 headless test files, 1459 checks, all passing** on the development Mac (Godot 4.7.2). They cover the puzzles and scoring, determinism, the retriever and the ORACLE injection boundary, the real main scene through whole shifts and menu round trips, layout at 1280x720, 1024x576 and 1920x1080, saving, settings and rebinding, and every feature added later.
 - **Rendered screenshots** of the station, menu, Settings, the reboot panel and the new rooms were reviewed (`tools/*.gd`), and several layout problems were found and fixed this way.
 - **Measured in a real window** on an Apple M3 (`tools/perf_probe.gd`): 8.4 to 12.5 ms per frame in five views (5 December 2026).
 - **Played by the project owner:** earlier versions throughout the project, and a ten-minute route covering the newest features, reported as fine.

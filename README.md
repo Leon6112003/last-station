@@ -101,6 +101,7 @@ Open **Settings** from the main menu (top right corner) or the pause menu. Every
 
 - **Audio:** separate music and effects volume sliders (the effects slider plays a short click so you can judge it).
 - **Controls:** a mouse speed slider (25% to 300% of normal) and a list of keys. Click a key, press the new one; Esc cancels, a key that another action already uses is refused with a message, and **Reset keys** restores the defaults. Escape (pause / close) is fixed. The movement keys keep their arrow keys as a second key unless another action has taken them. The help line at the bottom of the screen, the "E - ..." prompt and the guidance line follow your keys. The how-to-play text and the signs in the crew quarters still show the default keys.
+- **Graphics, Low graphics (off by default):** for slower laptops. It switches off multisample anti-aliasing and glow and draws the 3D picture at 75% of the window size (stretched to fit). Purely visual; no rule, score or puzzle changes. Press **F3** to see the frame rate and compare. How much it helps on a real Windows laptop has not been measured.
 - **Colour-blind cues (on by default):** every red / cyan signal has a second cue that does not rely on colour: a cross (faulted) or a tick (repaired) beside each room's name, the words `GAS: SAFE`, `GAS: SOON` and `GAS: DANGER` by each gas lamp, `LOW` after a low reserve, and the zone's own text (`ZERO GRAVITY` / `GRAVITY ON`). The objectives list already uses `[x]` and `[ ]`.
 - **Sound captions (off by default):** a short line of text for the sounds that warn of something: the alarm, gas venting, sparks, doors, the fans, groans and bangs, your heartbeat. **Captions also appear automatically whenever sound is muted (N) or the effects volume is 0.**
 
@@ -216,7 +217,7 @@ Everything is created in code from one tiny scene. Retrieval is plain keyword sc
 ```
 ./tests/run_all.sh        # needs `godot` on PATH
 ```
-38 headless test files, 1448 checks, all passing at the time of writing (see `docs/TEST_REPORT.md`). A few tests print an ERROR/WARNING on purpose.
+39 headless test files, 1459 checks, all passing at the time of writing (see `docs/TEST_REPORT.md`). A few tests print an ERROR/WARNING on purpose.
 
 ## Changes since the original spec
 
@@ -262,6 +263,7 @@ Others in `tools/` (all need a real window): `settings_shot.gd` (the Settings wi
 - Fog, wall display plates and the Main Menu / Manuals / ORACLE windows have not been checked by a person in a window.
 - Frame rate was measured only on the development Mac (Apple M3, 8.4 to 12.5 ms per frame); it is not measured on a weaker laptop or on Windows. Sound effects are simple generated tones (see below), and how they sound has not been judged by a person yet. One fixed station layout; only the puzzle values change.
 - Saved with Godot 4.7.2; older Godot 4 versions are untested.
+- Windows: the engine search also finds `whisper-cli.exe` in a `Release` folder inside `whisper` (how the whisper.cpp Windows zip unpacks); this is tested with a fake file, not with the real engine on Windows.
 - Voice questions were tested end to end only on the development Mac (with a recorded sample, see `docs/TEST_REPORT.md`); Windows is untested.
 - ORACLE's voice was heard on the development Mac (the macOS voice "Samantha"); Windows and Linux voices are untested.
 

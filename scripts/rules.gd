@@ -296,6 +296,10 @@ const SEQ_RETRY_PAUSE_SECONDS := 1.5   # pause between a wrong code and the repl
 const SEQ_STEP_SECONDS := 1.0       # how long each pad lights up when the sequence is shown
 const SYSTEMS_TOTAL := 4
 
+# --- Low graphics (Settings > Graphics, for slower laptops) ---------------------------
+# Visual only: it never changes a rule, a score or a puzzle.
+const LOW_GFX_RENDER_SCALE := 0.75   # the 3D view is drawn at this share of the window size, then stretched
+
 # --- Retry -------------------------------------------------------------
 const RETRY_HOLD_SECONDS := 1.0
 

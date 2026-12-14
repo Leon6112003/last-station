@@ -63,6 +63,9 @@ func _build() -> void:
 	var reset := _button("Reset keys to default", _on_reset_keys)
 	column.add_child(reset)
 
+	column.add_child(_section("GRAPHICS"))
+	column.add_child(_check("Low graphics (for slower laptops: no anti-aliasing or glow, smaller 3D picture)", _save.low_graphics, _on_low_graphics))
+
 	column.add_child(_section("GAMEPLAY"))
 	column.add_child(_check("Adaptive difficulty (the next shift gets harder or easier depending on how you did)", _save.adaptive, _on_adaptive))
 	column.add_child(_check("Keep my best scores when I quit (off: they are forgotten, as on a fresh start)", _save.keep_scores, _on_keep_scores))
@@ -169,6 +172,12 @@ func _on_sensitivity(value: float) -> void:
 
 func _on_cues(on: bool) -> void:
 	_save.cues = on
+	_save.save_settings()
+	changed.emit()
+
+
+func _on_low_graphics(on: bool) -> void:
+	_save.low_graphics = on
 	_save.save_settings()
 	changed.emit()
 

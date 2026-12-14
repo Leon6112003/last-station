@@ -36,7 +36,16 @@ Voice questions (optional): put `whisper-cli.exe` and a model such as `ggml-tiny
 
 ORACLE reads its answers aloud with Windows' built-in voices (Settings → Time & language → Speech lists them). If no English voice is installed it stays silent and says so in the game's Settings window. Not yet tried on Windows.
 
-## D. Troubleshooting
+## D. Slower laptops
+
+- Press **F3** in the game to show frames per second, frame time and draw calls.
+- If it is below about 30 FPS, open **Settings → Graphics** and switch on **Low graphics** (no anti-aliasing or glow, 3D picture at 75% size). It only changes looks.
+- Run the game in a window smaller than full screen, or close other programs, if it is still slow.
+- Not measured on any Windows laptop yet: the only frame times recorded are from an Apple-silicon Mac (see `docs/TEST_REPORT.md`). On the Mac, Low graphics cut the busiest view from 12.5 to 9.0 ms.
+
+You can also export from a terminal (with the export templates installed): `godot --headless --path . --export-release "Windows Desktop"`.
+
+## E. Troubleshooting
 
 | Problem | Fix |
 |---|---|
@@ -45,4 +54,5 @@ ORACLE reads its answers aloud with Windows' built-in voices (Settings → Time 
 | Manuals or ORACLE empty in an exported build | The `data/*.json` include filter is missing |
 | Cursor not captured after Alt-Tab | Press Esc twice (pause and resume) to recapture the mouse |
 | Best score or level choice missing | Saved in Godot's user data folder (`user://last_station.cfg`); deleting that file resets both |
+| Slow or choppy | See section D (F3 overlay, Low graphics) |
 | No sound | The sounds and music are generated when the game starts. Check **N** (all sound) and **B** (music) are on and the system volume is up |

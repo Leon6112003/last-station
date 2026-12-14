@@ -20,6 +20,8 @@ const MAX_SECONDS := 10.0           # recording stops by itself after this long
 const MIN_SECONDS := 0.4            # shorter than this is treated as a slip of the button
 const WAV_PATH := "user://voice_question.wav"
 const ENGINE_NAMES: Array[String] = ["whisper-cli", "whisper-cli.exe", "whisper-cpp", "main.exe"]
+## The Windows whisper.cpp release zip unpacks into a "Release" folder, so that is searched too.
+const ENGINE_SUBFOLDERS: Array[String] = ["", "Release", "bin"]
 const SYSTEM_ENGINE_PATHS: Array[String] = ["/opt/homebrew/bin/whisper-cli", "/usr/local/bin/whisper-cli", "/usr/bin/whisper-cli"]
 const MODEL_PREFERENCE: Array[String] = ["ggml-base.en.bin", "ggml-small.en.bin", "ggml-tiny.en.bin", "ggml-base.bin", "ggml-tiny.bin"]
 
@@ -45,13 +47,22 @@ static func search_folders() -> Array[String]:
 	return folders
 
 
+## The first whisper-cli program found in `folders` (or in their Release / bin sub-folders), or "".
+static func find_engine_in(folders: Array[String]) -> String:
+	for folder in folders:
+		for sub in ENGINE_SUBFOLDERS:
+			for engine_name in ENGINE_NAMES:
+				var path := (folder if sub.is_empty() else folder.path_join(sub)).path_join(engine_name)
+				if FileAccess.file_exists(path):
+					return path
+	return ""
+
+
 ## The whisper-cli program, or "" if it is not installed.
 static func find_engine() -> String:
-	for folder in search_folders():
-		for engine_name in ENGINE_NAMES:
-			var path := folder.path_join(engine_name)
-			if FileAccess.file_exists(path):
-				return path
+	var found := find_engine_in(search_folders())
+	if not found.is_empty():
+		return found
 	for path in SYSTEM_ENGINE_PATHS:
 		if FileAccess.file_exists(path):
 			return path

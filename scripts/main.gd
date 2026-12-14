@@ -205,6 +205,7 @@ func _ready() -> void:
 	sound.load_music = DisplayServer.get_name() != "headless"
 	sound.music_volume = save.music_volume
 	sound.sfx_volume = save.sfx_volume
+	_apply_graphics()   # the saved Low graphics choice, before the first frame
 	add_child(sound)
 	sound.played.connect(_on_sound_played)
 
@@ -793,6 +794,7 @@ func _rebuild_world() -> void:
 	environment.adjustment_brightness = ADJUST_BRIGHTNESS
 	environment.adjustment_saturation = ADJUST_SATURATION
 	_environment = environment
+	_apply_graphics()
 	var world_environment := WorldEnvironment.new()
 	world_environment.environment = environment
 	_world.add_child(world_environment)
@@ -1277,9 +1279,22 @@ func _update_cues() -> void:
 		(zone as HazardZone).cues = save.cues
 
 
+## Low graphics (Settings): no multisample anti-aliasing, no glow and a smaller 3D picture, for slower laptops.
+## Purely visual. With it off the project's normal look is restored.
+func _apply_graphics() -> void:
+	var low := save.low_graphics
+	var viewport := get_viewport()
+	if viewport != null:
+		viewport.msaa_3d = Viewport.MSAA_DISABLED if low else Viewport.MSAA_4X
+		viewport.scaling_3d_scale = Rules.LOW_GFX_RENDER_SCALE if low else 1.0
+	if _environment != null:
+		_environment.glow_enabled = not low
+
+
 ## Pushes the saved settings into the running game: volumes, mouse speed, keys and the help line.
 func _apply_settings() -> void:
 	Rules.adaptive = save.adaptive
+	_apply_graphics()
 	sound.music_volume = save.music_volume
 	sound.sfx_volume = save.sfx_volume
 	KeyBindings.apply(save.bindings)

@@ -28,7 +28,7 @@ ORACLE can also take spoken questions: in the ORACLE window (H), **hold "Hold to
 
 1. Install the engine.
    - macOS: `brew install whisper-cpp` (gives `whisper-cli`).
-   - Windows: download a whisper.cpp release from its GitHub page and put `whisper-cli.exe` (with its DLLs) in a folder named `whisper` next to `LastStation.exe`.
+   - Windows: download a whisper.cpp release from its GitHub page and put `whisper-cli.exe` (with its DLLs) in a folder named `whisper` next to `LastStation.exe`. If the zip unpacks into a `Release` folder, you can leave it there: put the whole `Release` folder inside `whisper` (the model file goes in `whisper` itself).
 2. Download an English model into that `whisper` folder (when running from source: a `whisper` folder in the project; git ignores it):
    ```
    curl -fL -o whisper/ggml-tiny.en.bin https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-tiny.en.bin

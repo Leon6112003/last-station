@@ -1,13 +1,13 @@
 # LAST STATION: Test Report
 
-Date: 2026-11-11 (tests re-run 2026-12-15: 38 files, 1448 checks, all pass; later sections record dated entries up to 5 December 2026) · Godot 4.7.2.stable (official) · macOS (Apple silicon) · renderer: GL Compatibility · Ollama app 0.40.16 with qwen2.5:1.5b
+Date: 2026-11-11 (tests re-run 2026-12-15: 39 files, 1459 checks, all pass; later sections record dated entries up to 5 December 2026) · Godot 4.7.2.stable (official) · macOS (Apple silicon) · renderer: GL Compatibility · Ollama app 0.40.16 with qwen2.5:1.5b
 
 Labels: **PASS** = run and observed to pass · **FAIL** = run and failed · **NOT RUN** = not done, with the reason.
 Nothing here is claimed unless it was actually run.
 
 ## 1. Automated tests (headless)
 
-Run with `./tests/run_all.sh` (needs `godot` on PATH). All 38 files ended with `ALL PASS`: **1448 checks, 0 failures**. Headless runs that actually play a sound can print an `ObjectDB instances were leaked at exit` warning from Godot's audio server after the test has passed; the tests that count nodes (`test_menu_flow`) show no node leak. The game itself exits cleanly in a plain launch-and-quit run.
+Run with `./tests/run_all.sh` (needs `godot` on PATH). All 39 files ended with `ALL PASS`: **1459 checks, 0 failures** (re-run 2026-12-15 after the Low graphics change). Headless runs that actually play a sound can print an `ObjectDB instances were leaked at exit` warning from Godot's audio server after the test has passed; the tests that count nodes (`test_menu_flow`) show no node leak. The game itself exits cleanly in a plain launch-and-quit run.
 
 | File | Checks | What it covers |
 |---|---:|---|
@@ -48,6 +48,7 @@ Run with `./tests/run_all.sh` (needs `godot` on PATH). All 38 files ended with `
 | `test_walk.gd` | 34 | third-person camera (behind the head, never through a wall, body hidden when squeezed, aiming still works) and the front view (camera in front, looking back, nothing to aim at); physics: footsteps and a small camera bob while walking; walks through a doorway, stopped by north and west walls, stays on the floor, aiming selects the console |
 | `test_model_kit.gd` | 12 | the optional Kenney props: the model files load, a solid prop has a box collider on the world layer, a decoration has none, a missing model is ignored, and the desk screen and two chairs are placed |
 | `test_character_rig.gd` | 15 | the optional 3D astronaut: with the model file it stands on the floor at the right height with limbs posed from code; without it the player keeps the shape avatar |
+| `test_graphics.gd` | 11 | Low graphics: off by default and an old save loads, saved, the Settings switch saves it and tells the game, applied at launch (MSAA off, 3D picture at 75%), switching off restores 4x MSAA and full size, glow off while on and on while off; the voice engine is found in a `Release` sub-folder (the Windows whisper.cpp zip layout) and a direct copy is preferred, tested with fake files. Measured separately (15 December 2026, `tools/perf_probe.gd`, real window, 1280x720, the machine reported "Apple M2"): Low graphics off, frame 8.3 to 12.5 ms and up to 1,530 draw calls (corridor east 12.5 ms); on, 8.3 to 9.0 ms and up to 1,368 draw calls (corridor east 9.0 ms). The window is v-synced (about 8.3 ms is the floor), so only the corridor view shows a difference. NOT RUN: any of this on Windows or on a weaker laptop |
 | `test_texture_kit.gd` | 9 | the optional photo textures: a missing file gives null and the drawn texture is used instead |
 
 Some tests print an `ERROR` or `WARNING` line on purpose (they feed corrupt or missing files to the loaders). The test still passes.

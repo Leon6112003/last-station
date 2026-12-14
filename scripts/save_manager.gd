@@ -16,6 +16,7 @@ var sfx_volume: float = 1.0          # 0 to 1
 var mouse_sens: float = 1.0          # a multiplier on the normal mouse speed, 0.25 to 3
 var cues: bool = true                # text beside colours (for colour-blind players)
 var captions: bool = false           # a caption when an alarm or hazard sounds
+var low_graphics: bool = false       # lighter 3D (no anti-aliasing or glow, smaller 3D render) for slower laptops
 var adaptive: bool = true            # the next shift adapts to how the last one went
 var oracle_voice: bool = true        # ORACLE reads its answers aloud (when the computer has a voice)
 var bindings: Dictionary = KeyBindings.default_keys()
@@ -68,6 +69,7 @@ func load_data() -> void:
 	cues = bool(config.get_value(SECTION, "cues", true))
 	captions = bool(config.get_value(SECTION, "captions", false))
 	adaptive = bool(config.get_value(SECTION, "adaptive", true))
+	low_graphics = bool(config.get_value(SECTION, "low_graphics", false))
 	oracle_voice = bool(config.get_value(SECTION, "oracle_voice", true))
 	var loaded := {}
 	for entry in KeyBindings.ACTIONS:
@@ -90,6 +92,7 @@ func save_data() -> bool:
 	config.set_value(SECTION, "cues", cues)
 	config.set_value(SECTION, "captions", captions)
 	config.set_value(SECTION, "adaptive", adaptive)
+	config.set_value(SECTION, "low_graphics", low_graphics)
 	config.set_value(SECTION, "oracle_voice", oracle_voice)
 	for action in bindings:
 		config.set_value(SECTION, "key_" + String(action), int(bindings[action]))
