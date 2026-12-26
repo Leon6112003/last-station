@@ -1,5 +1,24 @@
 # LAST STATION
 
+![Main menu](docs/images/menu.jpg)
+
+## At a glance
+
+A first-person repair puzzle game in **Godot 4 (GDScript only)** that contains a small **offline RAG assistant**, ORACLE. It is a portfolio project about building an AI helper that is safe to put inside a system.
+
+- **Retrieval-augmented answers with sources.** ORACLE searches the station manuals (`data/game_knowledge.json`) and shows the matching manual entries, with their ids, under every answer.
+- **Exact rules are answered by code, not by the model.** The small local model got puzzle orders and numbers wrong when tested, so rules and calculations are computed in code and only general questions can go to a local model (Ollama, optional). Code guards check that output.
+- **The AI can never change the game.** ORACLE output is only displayed; it cannot see room values or touch game state.
+- **Fully offline, optional voice.** Whisper.cpp for speech in and the system voice for speech out, both optional.
+- **Rule-based adaptive difficulty** (not machine learning, and the README says so).
+- **Tested headless.** `./tests/run_all.sh` runs the test files and prints the number of checks; see [Tests](#tests).
+
+| Rooms and puzzles | Hazards in the corridor | ORACLE answering with its source |
+|---|---|---|
+| ![Power room breakers](docs/images/power_room.jpg) | ![Gas in the corridor](docs/images/corridor_gas.jpg) | ![ORACLE exact answer from the manual](docs/images/oracle_answer.jpg) |
+
+Screenshots were rendered with the project's own `tools/screenshot.gd`, `tools/menu_shot.gd` and `tools/oracle_shot.gd` (see Developer tools).
+
 A short first-person repair puzzler for Godot 4 (GDScript only). The station is failing: you have 6 minutes of oxygen reserve (on the standard level; see Levels) to repair **Power**, **Oxygen**, **Comms** and **Cooling**, then reboot the station. An offline help assistant, **ORACLE**, answers questions from the station manuals.
 
 Built as a two-day-scope prototype. Specification: `AGENTS.md` and `REQUIREMENTS.md`. Test evidence: `docs/TEST_REPORT.md`. Handoff report: `docs/HANDOFF.md`. Demo script: `docs/DEMO_SCRIPT.md`.
